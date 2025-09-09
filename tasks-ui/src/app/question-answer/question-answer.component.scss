@@ -1,0 +1,84 @@
+.task-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem;
+  gap: 1.5rem;
+
+  .page-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #2c3e50;
+  }
+
+  .task-container {
+    width: 100%;
+    max-width: 800px;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .brand-logos {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+
+      img {
+        height: 32px;
+        width: auto;
+      }
+    }
+
+    .step-label {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #555;
+    }
+  }
+
+  ::ng-deep .p-card {
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  .question-card {
+    background-color: #f9fbff;
+    p {
+      margin: 0.5rem 0 0;
+      line-height: 1.5;
+      color: #333;
+    }
+  }
+
+  .answer-card {
+    .p-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    textarea {
+      width: 100%;
+      resize: vertical;
+    }
+
+    .char-counter {
+      font-size: 0.8rem;
+      color: #888;
+      text-align: right;
+    }
+
+    .actions {
+      margin-top: 1rem;
+      display: flex;
+      justify-content: flex-end;
+    }
+  }
+}

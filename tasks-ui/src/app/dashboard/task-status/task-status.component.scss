@@ -1,0 +1,19 @@
+div {
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 24px;
+  display: flex;
+  justify-content: center;
+  &.Pending {
+    background: #E9F6FC;
+    color: #2687BE;
+  }
+  &.Processed {
+    background: #EBF7EA;
+    color: #2F8F2E;
+  }
+  &.Failed {
+    background: #FCECE9;
+    color: #BD3827;
+  }
+}

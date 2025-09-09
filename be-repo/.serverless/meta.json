@@ -1,0 +1,2791 @@
+{
+  "/Users/anna/workspace/questionAnswerPlatform/fault-tolerant-tasks/serverless.yml": {
+    "versionFramework": "4.18.2",
+    "servicePath": "/Users/anna/workspace/questionAnswerPlatform/fault-tolerant-tasks/serverless.yml",
+    "serviceConfigFileName": "serverless.yml",
+    "service": {
+      "service": "fault-tolerant-tasks-manager",
+      "provider": {
+        "name": "aws",
+        "runtime": "nodejs18.x",
+        "region": "us-east-1",
+        "iamManagedPolicies": [
+          "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+        ],
+        "environment": {
+          "TASKS_TABLE": "tasksTable",
+          "QUEUE_URL": {
+            "Ref": "TasksQueue"
+          },
+          "ALERTS_TOPIC_ARN": {
+            "Ref": "DlqAlertsTopic"
+          },
+          "FAIL_RATE": "0.3",
+          "BACKOFF_BASE_SEC": "5",
+          "BACKOFF_MAX_SEC": "900",
+          "BACKOFF_JITTER": "full"
+        },
+        "iam": {
+          "role": {
+            "statements": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:DescribeTable",
+                  "dynamodb:GetItem",
+                  "dynamodb:PutItem",
+                  "dynamodb:UpdateItem",
+                  "dynamodb:DeleteItem",
+                  "dynamodb:Query",
+                  "dynamodb:Scan"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "TasksTable",
+                      "Arn"
+                    ]
+                  },
+                  {
+                    "Fn::Sub": "${TasksTable.Arn}/index/*"
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "sqs:SendMessage",
+                  "sqs:ChangeMessageVisibility",
+                  "sqs:ReceiveMessage",
+                  "sqs:DeleteMessage"
+                ],
+                "Resource": [
+                  {
+                    "Fn::GetAtt": [
+                      "TasksQueue",
+                      "Arn"
+                    ]
+                  }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "sns:Publish"
+                ],
+                "Resource": [
+                  {
+                    "Ref": "DlqAlertsTopic"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "stage": "dev",
+        "versionFunctions": true,
+        "compiledCloudFormationTemplate": {
+          "AWSTemplateFormatVersion": "2010-09-09",
+          "Description": "The AWS CloudFormation template for this Serverless application",
+          "Resources": {
+            "SubmitTaskLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/fault-tolerant-tasks-manager-dev-submitTask"
+              }
+            },
+            "GetTasksLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/fault-tolerant-tasks-manager-dev-getTasks"
+              }
+            },
+            "ProcessTaskLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/fault-tolerant-tasks-manager-dev-processTask"
+              }
+            },
+            "DlqLoggerLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/fault-tolerant-tasks-manager-dev-dlqLogger"
+              }
+            },
+            "IamRoleLambdaExecution": {
+              "Type": "AWS::IAM::Role",
+              "Properties": {
+                "AssumeRolePolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Principal": {
+                        "Service": [
+                          "lambda.amazonaws.com"
+                        ]
+                      },
+                      "Action": [
+                        "sts:AssumeRole"
+                      ]
+                    }
+                  ]
+                },
+                "Policies": [
+                  {
+                    "PolicyName": {
+                      "Fn::Join": [
+                        "-",
+                        [
+                          "fault-tolerant-tasks-manager",
+                          "dev",
+                          "lambda"
+                        ]
+                      ]
+                    },
+                    "PolicyDocument": {
+                      "Version": "2012-10-17",
+                      "Statement": [
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:CreateLogStream",
+                            "logs:CreateLogGroup",
+                            "logs:TagResource"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/fault-tolerant-tasks-manager-dev*:*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:PutLogEvents"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/fault-tolerant-tasks-manager-dev*:*:*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "dynamodb:DescribeTable",
+                            "dynamodb:GetItem",
+                            "dynamodb:PutItem",
+                            "dynamodb:UpdateItem",
+                            "dynamodb:DeleteItem",
+                            "dynamodb:Query",
+                            "dynamodb:Scan"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::GetAtt": [
+                                "TasksTable",
+                                "Arn"
+                              ]
+                            },
+                            {
+                              "Fn::Sub": "${TasksTable.Arn}/index/*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "sqs:SendMessage",
+                            "sqs:ChangeMessageVisibility",
+                            "sqs:ReceiveMessage",
+                            "sqs:DeleteMessage"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::GetAtt": [
+                                "TasksQueue",
+                                "Arn"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "sns:Publish"
+                          ],
+                          "Resource": [
+                            {
+                              "Ref": "DlqAlertsTopic"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "sqs:ReceiveMessage",
+                            "sqs:DeleteMessage",
+                            "sqs:GetQueueAttributes"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::GetAtt": [
+                                "TasksQueue",
+                                "Arn"
+                              ]
+                            },
+                            {
+                              "Fn::GetAtt": [
+                                "DeadLetterQueue",
+                                "Arn"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "Path": "/",
+                "RoleName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "fault-tolerant-tasks-manager",
+                      "dev",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      "lambdaRole"
+                    ]
+                  ]
+                },
+                "ManagedPolicyArns": [
+                  "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+                ]
+              }
+            },
+            "SubmitTaskLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-us-east-1-f9f81e63-83f0",
+                  "S3Key": "serverless/fault-tolerant-tasks-manager/dev/1757436948278-2025-09-09T16:55:48.278Z/fault-tolerant-tasks-manager.zip"
+                },
+                "Handler": "src/handlers/submitTask.handler",
+                "Runtime": "nodejs18.x",
+                "FunctionName": "fault-tolerant-tasks-manager-dev-submitTask",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "TASKS_TABLE": "tasksTable",
+                    "QUEUE_URL": {
+                      "Ref": "TasksQueue"
+                    },
+                    "ALERTS_TOPIC_ARN": {
+                      "Ref": "DlqAlertsTopic"
+                    },
+                    "FAIL_RATE": "0.3",
+                    "BACKOFF_BASE_SEC": "5",
+                    "BACKOFF_MAX_SEC": "900",
+                    "BACKOFF_JITTER": "full",
+                    "NODE_OPTIONS": "--enable-source-maps"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "SubmitTaskLogGroup"
+              ]
+            },
+            "GetTasksLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-us-east-1-f9f81e63-83f0",
+                  "S3Key": "serverless/fault-tolerant-tasks-manager/dev/1757436948278-2025-09-09T16:55:48.278Z/fault-tolerant-tasks-manager.zip"
+                },
+                "Handler": "src/handlers/getTasks.handler",
+                "Runtime": "nodejs18.x",
+                "FunctionName": "fault-tolerant-tasks-manager-dev-getTasks",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "TASKS_TABLE": "tasksTable",
+                    "QUEUE_URL": {
+                      "Ref": "TasksQueue"
+                    },
+                    "ALERTS_TOPIC_ARN": {
+                      "Ref": "DlqAlertsTopic"
+                    },
+                    "FAIL_RATE": "0.3",
+                    "BACKOFF_BASE_SEC": "5",
+                    "BACKOFF_MAX_SEC": "900",
+                    "BACKOFF_JITTER": "full",
+                    "NODE_OPTIONS": "--enable-source-maps"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "GetTasksLogGroup"
+              ]
+            },
+            "ProcessTaskLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-us-east-1-f9f81e63-83f0",
+                  "S3Key": "serverless/fault-tolerant-tasks-manager/dev/1757436948278-2025-09-09T16:55:48.278Z/fault-tolerant-tasks-manager.zip"
+                },
+                "Handler": "src/handlers/processTask.handler",
+                "Runtime": "nodejs18.x",
+                "FunctionName": "fault-tolerant-tasks-manager-dev-processTask",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "TASKS_TABLE": "tasksTable",
+                    "QUEUE_URL": {
+                      "Ref": "TasksQueue"
+                    },
+                    "ALERTS_TOPIC_ARN": {
+                      "Ref": "DlqAlertsTopic"
+                    },
+                    "FAIL_RATE": "0.3",
+                    "BACKOFF_BASE_SEC": "5",
+                    "BACKOFF_MAX_SEC": "900",
+                    "BACKOFF_JITTER": "full",
+                    "NODE_OPTIONS": "--enable-source-maps"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "ProcessTaskLogGroup"
+              ]
+            },
+            "DlqLoggerLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-us-east-1-f9f81e63-83f0",
+                  "S3Key": "serverless/fault-tolerant-tasks-manager/dev/1757436948278-2025-09-09T16:55:48.278Z/fault-tolerant-tasks-manager.zip"
+                },
+                "Handler": "src/handlers/dlq.handler",
+                "Runtime": "nodejs18.x",
+                "FunctionName": "fault-tolerant-tasks-manager-dev-dlqLogger",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "TASKS_TABLE": "tasksTable",
+                    "QUEUE_URL": {
+                      "Ref": "TasksQueue"
+                    },
+                    "ALERTS_TOPIC_ARN": {
+                      "Ref": "DlqAlertsTopic"
+                    },
+                    "FAIL_RATE": "0.3",
+                    "BACKOFF_BASE_SEC": "5",
+                    "BACKOFF_MAX_SEC": "900",
+                    "BACKOFF_JITTER": "full",
+                    "NODE_OPTIONS": "--enable-source-maps"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "DlqLoggerLogGroup"
+              ]
+            },
+            "SubmitTaskLambdaVersionMDk3Ozn5AF4otsYhjNEmrVpQTfdcfI3DqVgxLuO3k": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "SubmitTaskLambdaFunction"
+                },
+                "CodeSha256": "ceaz0ZrUDcF6hrA8XNgXsjJd669nXrD9Bl/HriVmzHo="
+              }
+            },
+            "GetTasksLambdaVersionlEfD9o5qXJgGadrRqX0aPzncfLpsPTzqLLZr3L9MXY": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "GetTasksLambdaFunction"
+                },
+                "CodeSha256": "ceaz0ZrUDcF6hrA8XNgXsjJd669nXrD9Bl/HriVmzHo="
+              }
+            },
+            "ProcessTaskLambdaVersionSKuHCBQhUrHq29Kh5RPLjNd4lv28uSdWjvS6SCw": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "ProcessTaskLambdaFunction"
+                },
+                "CodeSha256": "ceaz0ZrUDcF6hrA8XNgXsjJd669nXrD9Bl/HriVmzHo="
+              }
+            },
+            "DlqLoggerLambdaVersionviwAzWPFF16MKjkBIPgxsxQlfVLDmmbs6qV70I1fzs": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "DlqLoggerLambdaFunction"
+                },
+                "CodeSha256": "ceaz0ZrUDcF6hrA8XNgXsjJd669nXrD9Bl/HriVmzHo="
+              }
+            },
+            "ApiGatewayRestApi": {
+              "Type": "AWS::ApiGateway::RestApi",
+              "Properties": {
+                "Name": "dev-fault-tolerant-tasks-manager",
+                "EndpointConfiguration": {
+                  "Types": [
+                    "EDGE"
+                  ]
+                },
+                "Policy": ""
+              }
+            },
+            "ApiGatewayResourceTasks": {
+              "Type": "AWS::ApiGateway::Resource",
+              "Properties": {
+                "ParentId": {
+                  "Fn::GetAtt": [
+                    "ApiGatewayRestApi",
+                    "RootResourceId"
+                  ]
+                },
+                "PathPart": "tasks",
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                }
+              }
+            },
+            "ApiGatewayMethodTasksOptions": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "AuthorizationType": "NONE",
+                "HttpMethod": "OPTIONS",
+                "MethodResponses": [
+                  {
+                    "StatusCode": "200",
+                    "ResponseParameters": {
+                      "method.response.header.Access-Control-Allow-Origin": true,
+                      "method.response.header.Access-Control-Allow-Headers": true,
+                      "method.response.header.Access-Control-Allow-Methods": true
+                    },
+                    "ResponseModels": {}
+                  }
+                ],
+                "RequestParameters": {},
+                "Integration": {
+                  "Type": "MOCK",
+                  "RequestTemplates": {
+                    "application/json": "{statusCode:200}"
+                  },
+                  "ContentHandling": "CONVERT_TO_TEXT",
+                  "IntegrationResponses": [
+                    {
+                      "StatusCode": "200",
+                      "ResponseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'",
+                        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,X-Amzn-Trace-Id'",
+                        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,POST'"
+                      },
+                      "ResponseTemplates": {
+                        "application/json": ""
+                      }
+                    }
+                  ]
+                },
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceTasks"
+                },
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                }
+              }
+            },
+            "ApiGatewayMethodTasksPost": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "HttpMethod": "POST",
+                "RequestParameters": {},
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceTasks"
+                },
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "ApiKeyRequired": "<REDACTED>",
+                "AuthorizationType": "NONE",
+                "Integration": {
+                  "IntegrationHttpMethod": "POST",
+                  "Type": "AWS_PROXY",
+                  "Uri": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition"
+                        },
+                        ":apigateway:",
+                        {
+                          "Ref": "AWS::Region"
+                        },
+                        ":lambda:path/2015-03-31/functions/",
+                        {
+                          "Fn::GetAtt": [
+                            "SubmitTaskLambdaFunction",
+                            "Arn"
+                          ]
+                        },
+                        "/invocations"
+                      ]
+                    ]
+                  }
+                },
+                "MethodResponses": []
+              },
+              "DependsOn": [
+                "SubmitTaskLambdaPermissionApiGateway"
+              ]
+            },
+            "ApiGatewayMethodTasksGet": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "HttpMethod": "GET",
+                "RequestParameters": {},
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceTasks"
+                },
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "ApiKeyRequired": "<REDACTED>",
+                "AuthorizationType": "NONE",
+                "Integration": {
+                  "IntegrationHttpMethod": "POST",
+                  "Type": "AWS_PROXY",
+                  "Uri": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition"
+                        },
+                        ":apigateway:",
+                        {
+                          "Ref": "AWS::Region"
+                        },
+                        ":lambda:path/2015-03-31/functions/",
+                        {
+                          "Fn::GetAtt": [
+                            "GetTasksLambdaFunction",
+                            "Arn"
+                          ]
+                        },
+                        "/invocations"
+                      ]
+                    ]
+                  }
+                },
+                "MethodResponses": []
+              },
+              "DependsOn": [
+                "GetTasksLambdaPermissionApiGateway"
+              ]
+            },
+            "ApiGatewayDeployment1757436941645": {
+              "Type": "AWS::ApiGateway::Deployment",
+              "Properties": {
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "StageName": "dev"
+              },
+              "DependsOn": [
+                "ApiGatewayMethodTasksOptions",
+                "ApiGatewayMethodTasksPost",
+                "ApiGatewayMethodTasksGet"
+              ]
+            },
+            "SubmitTaskLambdaPermissionApiGateway": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "SubmitTaskLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Ref": "ApiGatewayRestApi"
+                      },
+                      "/*/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "GetTasksLambdaPermissionApiGateway": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "GetTasksLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Ref": "ApiGatewayRestApi"
+                      },
+                      "/*/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "ProcessTaskEventSourceMappingSQSTasksQueue": {
+              "Type": "AWS::Lambda::EventSourceMapping",
+              "DependsOn": [
+                "IamRoleLambdaExecution"
+              ],
+              "Properties": {
+                "BatchSize": 1,
+                "EventSourceArn": {
+                  "Fn::GetAtt": [
+                    "TasksQueue",
+                    "Arn"
+                  ]
+                },
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "ProcessTaskLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Enabled": true
+              }
+            },
+            "DlqLoggerEventSourceMappingSQSDeadLetterQueue": {
+              "Type": "AWS::Lambda::EventSourceMapping",
+              "DependsOn": [
+                "IamRoleLambdaExecution"
+              ],
+              "Properties": {
+                "BatchSize": 10,
+                "EventSourceArn": {
+                  "Fn::GetAtt": [
+                    "DeadLetterQueue",
+                    "Arn"
+                  ]
+                },
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "DlqLoggerLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Enabled": true
+              }
+            },
+            "DlqAlertsTopic": {
+              "Type": "AWS::SNS::Topic",
+              "Properties": {
+                "TopicName": "fault-tolerant-tasks-manager-dev-dlq-alerts"
+              }
+            },
+            "TasksQueue": {
+              "Type": "AWS::SQS::Queue",
+              "Properties": {
+                "QueueName": "fault-tolerant-tasks-manager-dev-tasks",
+                "RedrivePolicy": {
+                  "deadLetterTargetArn": {
+                    "Fn::GetAtt": [
+                      "DeadLetterQueue",
+                      "Arn"
+                    ]
+                  },
+                  "maxReceiveCount": 2
+                }
+              }
+            },
+            "DeadLetterQueue": {
+              "Type": "AWS::SQS::Queue",
+              "Properties": {
+                "QueueName": "fault-tolerant-tasks-manager-dev-dlq"
+              }
+            },
+            "TasksTable": {
+              "Type": "AWS::DynamoDB::Table",
+              "Properties": {
+                "TableName": "tasksTable",
+                "BillingMode": "PAY_PER_REQUEST",
+                "AttributeDefinitions": [
+                  {
+                    "AttributeName": "taskId",
+                    "AttributeType": "S"
+                  }
+                ],
+                "KeySchema": [
+                  {
+                    "AttributeName": "taskId",
+                    "KeyType": "HASH"
+                  }
+                ]
+              }
+            }
+          },
+          "Outputs": {
+            "ServerlessDeploymentBucketName": {
+              "Value": "serverless-framework-deployments-us-east-1-f9f81e63-83f0",
+              "Export": {
+                "Name": "sls-fault-tolerant-tasks-manager-dev-ServerlessDeploymentBucketName"
+              }
+            },
+            "SubmitTaskLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "SubmitTaskLambdaVersionMDk3Ozn5AF4otsYhjNEmrVpQTfdcfI3DqVgxLuO3k"
+              },
+              "Export": {
+                "Name": "sls-fault-tolerant-tasks-manager-dev-SubmitTaskLambdaFunctionQualifiedArn"
+              }
+            },
+            "GetTasksLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "GetTasksLambdaVersionlEfD9o5qXJgGadrRqX0aPzncfLpsPTzqLLZr3L9MXY"
+              },
+              "Export": {
+                "Name": "sls-fault-tolerant-tasks-manager-dev-GetTasksLambdaFunctionQualifiedArn"
+              }
+            },
+            "ProcessTaskLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "ProcessTaskLambdaVersionSKuHCBQhUrHq29Kh5RPLjNd4lv28uSdWjvS6SCw"
+              },
+              "Export": {
+                "Name": "sls-fault-tolerant-tasks-manager-dev-ProcessTaskLambdaFunctionQualifiedArn"
+              }
+            },
+            "DlqLoggerLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "DlqLoggerLambdaVersionviwAzWPFF16MKjkBIPgxsxQlfVLDmmbs6qV70I1fzs"
+              },
+              "Export": {
+                "Name": "sls-fault-tolerant-tasks-manager-dev-DlqLoggerLambdaFunctionQualifiedArn"
+              }
+            },
+            "ServiceEndpoint": {
+              "Description": "URL of the service endpoint",
+              "Value": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "https://",
+                    {
+                      "Ref": "ApiGatewayRestApi"
+                    },
+                    ".execute-api.",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ".",
+                    {
+                      "Ref": "AWS::URLSuffix"
+                    },
+                    "/dev"
+                  ]
+                ]
+              },
+              "Export": {
+                "Name": "sls-fault-tolerant-tasks-manager-dev-ServiceEndpoint"
+              }
+            }
+          }
+        },
+        "vpc": {}
+      },
+      "functions": {
+        "submitTask": {
+          "handler": "src/handlers/submitTask.handler",
+          "events": [
+            {
+              "http": {
+                "path": "tasks",
+                "method": "post",
+                "cors": {
+                  "origin": "*",
+                  "methods": [
+                    "OPTIONS",
+                    "POST"
+                  ],
+                  "headers": [
+                    "Content-Type",
+                    "X-Amz-Date",
+                    "Authorization",
+                    "X-Api-Key",
+                    "X-Amz-Security-Token",
+                    "X-Amz-User-Agent",
+                    "X-Amzn-Trace-Id"
+                  ],
+                  "allowCredentials": "<REDACTED>"
+                },
+                "integration": "AWS_PROXY"
+              }
+            }
+          ],
+          "name": "fault-tolerant-tasks-manager-dev-submitTask",
+          "environment": {
+            "NODE_OPTIONS": "--enable-source-maps"
+          },
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs18.x",
+          "vpc": {},
+          "versionLogicalId": "SubmitTaskLambdaVersionMDk3Ozn5AF4otsYhjNEmrVpQTfdcfI3DqVgxLuO3k"
+        },
+        "getTasks": {
+          "handler": "src/handlers/getTasks.handler",
+          "events": [
+            {
+              "http": {
+                "path": "tasks",
+                "method": "get",
+                "cors": {
+                  "origin": "*",
+                  "methods": [
+                    "OPTIONS",
+                    "GET"
+                  ],
+                  "headers": [
+                    "Content-Type",
+                    "X-Amz-Date",
+                    "Authorization",
+                    "X-Api-Key",
+                    "X-Amz-Security-Token",
+                    "X-Amz-User-Agent",
+                    "X-Amzn-Trace-Id"
+                  ],
+                  "allowCredentials": "<REDACTED>"
+                },
+                "integration": "AWS_PROXY"
+              }
+            }
+          ],
+          "name": "fault-tolerant-tasks-manager-dev-getTasks",
+          "environment": {
+            "NODE_OPTIONS": "--enable-source-maps"
+          },
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs18.x",
+          "vpc": {},
+          "versionLogicalId": "GetTasksLambdaVersionlEfD9o5qXJgGadrRqX0aPzncfLpsPTzqLLZr3L9MXY"
+        },
+        "processTask": {
+          "handler": "src/handlers/processTask.handler",
+          "events": [
+            {
+              "sqs": {
+                "arn": {
+                  "Fn::GetAtt": [
+                    "TasksQueue",
+                    "Arn"
+                  ]
+                },
+                "batchSize": 1
+              }
+            }
+          ],
+          "name": "fault-tolerant-tasks-manager-dev-processTask",
+          "environment": {
+            "NODE_OPTIONS": "--enable-source-maps"
+          },
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs18.x",
+          "vpc": {},
+          "versionLogicalId": "ProcessTaskLambdaVersionSKuHCBQhUrHq29Kh5RPLjNd4lv28uSdWjvS6SCw"
+        },
+        "dlqLogger": {
+          "handler": "src/handlers/dlq.handler",
+          "events": [
+            {
+              "sqs": {
+                "arn": {
+                  "Fn::GetAtt": [
+                    "DeadLetterQueue",
+                    "Arn"
+                  ]
+                }
+              }
+            }
+          ],
+          "name": "fault-tolerant-tasks-manager-dev-dlqLogger",
+          "environment": {
+            "NODE_OPTIONS": "--enable-source-maps"
+          },
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs18.x",
+          "vpc": {},
+          "versionLogicalId": "DlqLoggerLambdaVersionviwAzWPFF16MKjkBIPgxsxQlfVLDmmbs6qV70I1fzs"
+        }
+      },
+      "resources": {
+        "Resources": {
+          "DlqAlertsTopic": {
+            "Type": "AWS::SNS::Topic",
+            "Properties": {
+              "TopicName": "fault-tolerant-tasks-manager-dev-dlq-alerts"
+            }
+          },
+          "TasksQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+              "QueueName": "fault-tolerant-tasks-manager-dev-tasks",
+              "RedrivePolicy": {
+                "deadLetterTargetArn": {
+                  "Fn::GetAtt": [
+                    "DeadLetterQueue",
+                    "Arn"
+                  ]
+                },
+                "maxReceiveCount": 2
+              }
+            }
+          },
+          "DeadLetterQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+              "QueueName": "fault-tolerant-tasks-manager-dev-dlq"
+            }
+          },
+          "TasksTable": {
+            "Type": "AWS::DynamoDB::Table",
+            "Properties": {
+              "TableName": "tasksTable",
+              "BillingMode": "PAY_PER_REQUEST",
+              "AttributeDefinitions": [
+                {
+                  "AttributeName": "taskId",
+                  "AttributeType": "S"
+                }
+              ],
+              "KeySchema": [
+                {
+                  "AttributeName": "taskId",
+                  "KeyType": "HASH"
+                }
+              ]
+            }
+          }
+        },
+        "Outputs": {}
+      }
+    },
+    "provider": {
+      "name": "aws",
+      "runtime": "nodejs18.x",
+      "region": "us-east-1",
+      "iamManagedPolicies": [
+        "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+      ],
+      "environment": {
+        "TASKS_TABLE": "tasksTable",
+        "QUEUE_URL": {
+          "Ref": "TasksQueue"
+        },
+        "ALERTS_TOPIC_ARN": {
+          "Ref": "DlqAlertsTopic"
+        },
+        "FAIL_RATE": "0.3",
+        "BACKOFF_BASE_SEC": "5",
+        "BACKOFF_MAX_SEC": "900",
+        "BACKOFF_JITTER": "full"
+      },
+      "iam": {
+        "role": {
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": [
+                "dynamodb:DescribeTable",
+                "dynamodb:GetItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:Query",
+                "dynamodb:Scan"
+              ],
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TasksTable",
+                    "Arn"
+                  ]
+                },
+                {
+                  "Fn::Sub": "${TasksTable.Arn}/index/*"
+                }
+              ]
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "sqs:SendMessage",
+                "sqs:ChangeMessageVisibility",
+                "sqs:ReceiveMessage",
+                "sqs:DeleteMessage"
+              ],
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "TasksQueue",
+                    "Arn"
+                  ]
+                }
+              ]
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "sns:Publish"
+              ],
+              "Resource": [
+                {
+                  "Ref": "DlqAlertsTopic"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "stage": "dev",
+      "versionFunctions": true,
+      "compiledCloudFormationTemplate": {
+        "AWSTemplateFormatVersion": "2010-09-09",
+        "Description": "The AWS CloudFormation template for this Serverless application",
+        "Resources": {
+          "SubmitTaskLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/fault-tolerant-tasks-manager-dev-submitTask"
+            }
+          },
+          "GetTasksLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/fault-tolerant-tasks-manager-dev-getTasks"
+            }
+          },
+          "ProcessTaskLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/fault-tolerant-tasks-manager-dev-processTask"
+            }
+          },
+          "DlqLoggerLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/fault-tolerant-tasks-manager-dev-dlqLogger"
+            }
+          },
+          "IamRoleLambdaExecution": {
+            "Type": "AWS::IAM::Role",
+            "Properties": {
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": [
+                        "lambda.amazonaws.com"
+                      ]
+                    },
+                    "Action": [
+                      "sts:AssumeRole"
+                    ]
+                  }
+                ]
+              },
+              "Policies": [
+                {
+                  "PolicyName": {
+                    "Fn::Join": [
+                      "-",
+                      [
+                        "fault-tolerant-tasks-manager",
+                        "dev",
+                        "lambda"
+                      ]
+                    ]
+                  },
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:CreateLogStream",
+                          "logs:CreateLogGroup",
+                          "logs:TagResource"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/fault-tolerant-tasks-manager-dev*:*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:PutLogEvents"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/fault-tolerant-tasks-manager-dev*:*:*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "dynamodb:DescribeTable",
+                          "dynamodb:GetItem",
+                          "dynamodb:PutItem",
+                          "dynamodb:UpdateItem",
+                          "dynamodb:DeleteItem",
+                          "dynamodb:Query",
+                          "dynamodb:Scan"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::GetAtt": [
+                              "TasksTable",
+                              "Arn"
+                            ]
+                          },
+                          {
+                            "Fn::Sub": "${TasksTable.Arn}/index/*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "sqs:SendMessage",
+                          "sqs:ChangeMessageVisibility",
+                          "sqs:ReceiveMessage",
+                          "sqs:DeleteMessage"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::GetAtt": [
+                              "TasksQueue",
+                              "Arn"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "sns:Publish"
+                        ],
+                        "Resource": [
+                          {
+                            "Ref": "DlqAlertsTopic"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "sqs:ReceiveMessage",
+                          "sqs:DeleteMessage",
+                          "sqs:GetQueueAttributes"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::GetAtt": [
+                              "TasksQueue",
+                              "Arn"
+                            ]
+                          },
+                          {
+                            "Fn::GetAtt": [
+                              "DeadLetterQueue",
+                              "Arn"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "Path": "/",
+              "RoleName": {
+                "Fn::Join": [
+                  "-",
+                  [
+                    "fault-tolerant-tasks-manager",
+                    "dev",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    "lambdaRole"
+                  ]
+                ]
+              },
+              "ManagedPolicyArns": [
+                "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+              ]
+            }
+          },
+          "SubmitTaskLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-f9f81e63-83f0",
+                "S3Key": "serverless/fault-tolerant-tasks-manager/dev/1757436948278-2025-09-09T16:55:48.278Z/fault-tolerant-tasks-manager.zip"
+              },
+              "Handler": "src/handlers/submitTask.handler",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "fault-tolerant-tasks-manager-dev-submitTask",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "TASKS_TABLE": "tasksTable",
+                  "QUEUE_URL": {
+                    "Ref": "TasksQueue"
+                  },
+                  "ALERTS_TOPIC_ARN": {
+                    "Ref": "DlqAlertsTopic"
+                  },
+                  "FAIL_RATE": "0.3",
+                  "BACKOFF_BASE_SEC": "5",
+                  "BACKOFF_MAX_SEC": "900",
+                  "BACKOFF_JITTER": "full",
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "SubmitTaskLogGroup"
+            ]
+          },
+          "GetTasksLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-f9f81e63-83f0",
+                "S3Key": "serverless/fault-tolerant-tasks-manager/dev/1757436948278-2025-09-09T16:55:48.278Z/fault-tolerant-tasks-manager.zip"
+              },
+              "Handler": "src/handlers/getTasks.handler",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "fault-tolerant-tasks-manager-dev-getTasks",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "TASKS_TABLE": "tasksTable",
+                  "QUEUE_URL": {
+                    "Ref": "TasksQueue"
+                  },
+                  "ALERTS_TOPIC_ARN": {
+                    "Ref": "DlqAlertsTopic"
+                  },
+                  "FAIL_RATE": "0.3",
+                  "BACKOFF_BASE_SEC": "5",
+                  "BACKOFF_MAX_SEC": "900",
+                  "BACKOFF_JITTER": "full",
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "GetTasksLogGroup"
+            ]
+          },
+          "ProcessTaskLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-f9f81e63-83f0",
+                "S3Key": "serverless/fault-tolerant-tasks-manager/dev/1757436948278-2025-09-09T16:55:48.278Z/fault-tolerant-tasks-manager.zip"
+              },
+              "Handler": "src/handlers/processTask.handler",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "fault-tolerant-tasks-manager-dev-processTask",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "TASKS_TABLE": "tasksTable",
+                  "QUEUE_URL": {
+                    "Ref": "TasksQueue"
+                  },
+                  "ALERTS_TOPIC_ARN": {
+                    "Ref": "DlqAlertsTopic"
+                  },
+                  "FAIL_RATE": "0.3",
+                  "BACKOFF_BASE_SEC": "5",
+                  "BACKOFF_MAX_SEC": "900",
+                  "BACKOFF_JITTER": "full",
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "ProcessTaskLogGroup"
+            ]
+          },
+          "DlqLoggerLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-f9f81e63-83f0",
+                "S3Key": "serverless/fault-tolerant-tasks-manager/dev/1757436948278-2025-09-09T16:55:48.278Z/fault-tolerant-tasks-manager.zip"
+              },
+              "Handler": "src/handlers/dlq.handler",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "fault-tolerant-tasks-manager-dev-dlqLogger",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "TASKS_TABLE": "tasksTable",
+                  "QUEUE_URL": {
+                    "Ref": "TasksQueue"
+                  },
+                  "ALERTS_TOPIC_ARN": {
+                    "Ref": "DlqAlertsTopic"
+                  },
+                  "FAIL_RATE": "0.3",
+                  "BACKOFF_BASE_SEC": "5",
+                  "BACKOFF_MAX_SEC": "900",
+                  "BACKOFF_JITTER": "full",
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "DlqLoggerLogGroup"
+            ]
+          },
+          "SubmitTaskLambdaVersionMDk3Ozn5AF4otsYhjNEmrVpQTfdcfI3DqVgxLuO3k": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "SubmitTaskLambdaFunction"
+              },
+              "CodeSha256": "ceaz0ZrUDcF6hrA8XNgXsjJd669nXrD9Bl/HriVmzHo="
+            }
+          },
+          "GetTasksLambdaVersionlEfD9o5qXJgGadrRqX0aPzncfLpsPTzqLLZr3L9MXY": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "GetTasksLambdaFunction"
+              },
+              "CodeSha256": "ceaz0ZrUDcF6hrA8XNgXsjJd669nXrD9Bl/HriVmzHo="
+            }
+          },
+          "ProcessTaskLambdaVersionSKuHCBQhUrHq29Kh5RPLjNd4lv28uSdWjvS6SCw": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "ProcessTaskLambdaFunction"
+              },
+              "CodeSha256": "ceaz0ZrUDcF6hrA8XNgXsjJd669nXrD9Bl/HriVmzHo="
+            }
+          },
+          "DlqLoggerLambdaVersionviwAzWPFF16MKjkBIPgxsxQlfVLDmmbs6qV70I1fzs": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "DlqLoggerLambdaFunction"
+              },
+              "CodeSha256": "ceaz0ZrUDcF6hrA8XNgXsjJd669nXrD9Bl/HriVmzHo="
+            }
+          },
+          "ApiGatewayRestApi": {
+            "Type": "AWS::ApiGateway::RestApi",
+            "Properties": {
+              "Name": "dev-fault-tolerant-tasks-manager",
+              "EndpointConfiguration": {
+                "Types": [
+                  "EDGE"
+                ]
+              },
+              "Policy": ""
+            }
+          },
+          "ApiGatewayResourceTasks": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Fn::GetAtt": [
+                  "ApiGatewayRestApi",
+                  "RootResourceId"
+                ]
+              },
+              "PathPart": "tasks",
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              }
+            }
+          },
+          "ApiGatewayMethodTasksOptions": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "AuthorizationType": "NONE",
+              "HttpMethod": "OPTIONS",
+              "MethodResponses": [
+                {
+                  "StatusCode": "200",
+                  "ResponseParameters": {
+                    "method.response.header.Access-Control-Allow-Origin": true,
+                    "method.response.header.Access-Control-Allow-Headers": true,
+                    "method.response.header.Access-Control-Allow-Methods": true
+                  },
+                  "ResponseModels": {}
+                }
+              ],
+              "RequestParameters": {},
+              "Integration": {
+                "Type": "MOCK",
+                "RequestTemplates": {
+                  "application/json": "{statusCode:200}"
+                },
+                "ContentHandling": "CONVERT_TO_TEXT",
+                "IntegrationResponses": [
+                  {
+                    "StatusCode": "200",
+                    "ResponseParameters": {
+                      "method.response.header.Access-Control-Allow-Origin": "'*'",
+                      "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,X-Amzn-Trace-Id'",
+                      "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,POST'"
+                    },
+                    "ResponseTemplates": {
+                      "application/json": ""
+                    }
+                  }
+                ]
+              },
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceTasks"
+              },
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              }
+            }
+          },
+          "ApiGatewayMethodTasksPost": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "HttpMethod": "POST",
+              "RequestParameters": {},
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceTasks"
+              },
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ApiKeyRequired": "<REDACTED>",
+              "AuthorizationType": "NONE",
+              "Integration": {
+                "IntegrationHttpMethod": "POST",
+                "Type": "AWS_PROXY",
+                "Uri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "SubmitTaskLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              },
+              "MethodResponses": []
+            },
+            "DependsOn": [
+              "SubmitTaskLambdaPermissionApiGateway"
+            ]
+          },
+          "ApiGatewayMethodTasksGet": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "HttpMethod": "GET",
+              "RequestParameters": {},
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceTasks"
+              },
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ApiKeyRequired": "<REDACTED>",
+              "AuthorizationType": "NONE",
+              "Integration": {
+                "IntegrationHttpMethod": "POST",
+                "Type": "AWS_PROXY",
+                "Uri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "GetTasksLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              },
+              "MethodResponses": []
+            },
+            "DependsOn": [
+              "GetTasksLambdaPermissionApiGateway"
+            ]
+          },
+          "ApiGatewayDeployment1757436941645": {
+            "Type": "AWS::ApiGateway::Deployment",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "StageName": "dev"
+            },
+            "DependsOn": [
+              "ApiGatewayMethodTasksOptions",
+              "ApiGatewayMethodTasksPost",
+              "ApiGatewayMethodTasksGet"
+            ]
+          },
+          "SubmitTaskLambdaPermissionApiGateway": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "SubmitTaskLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "ApiGatewayRestApi"
+                    },
+                    "/*/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "GetTasksLambdaPermissionApiGateway": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "GetTasksLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "ApiGatewayRestApi"
+                    },
+                    "/*/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "ProcessTaskEventSourceMappingSQSTasksQueue": {
+            "Type": "AWS::Lambda::EventSourceMapping",
+            "DependsOn": [
+              "IamRoleLambdaExecution"
+            ],
+            "Properties": {
+              "BatchSize": 1,
+              "EventSourceArn": {
+                "Fn::GetAtt": [
+                  "TasksQueue",
+                  "Arn"
+                ]
+              },
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "ProcessTaskLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Enabled": true
+            }
+          },
+          "DlqLoggerEventSourceMappingSQSDeadLetterQueue": {
+            "Type": "AWS::Lambda::EventSourceMapping",
+            "DependsOn": [
+              "IamRoleLambdaExecution"
+            ],
+            "Properties": {
+              "BatchSize": 10,
+              "EventSourceArn": {
+                "Fn::GetAtt": [
+                  "DeadLetterQueue",
+                  "Arn"
+                ]
+              },
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "DlqLoggerLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Enabled": true
+            }
+          },
+          "DlqAlertsTopic": {
+            "Type": "AWS::SNS::Topic",
+            "Properties": {
+              "TopicName": "fault-tolerant-tasks-manager-dev-dlq-alerts"
+            }
+          },
+          "TasksQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+              "QueueName": "fault-tolerant-tasks-manager-dev-tasks",
+              "RedrivePolicy": {
+                "deadLetterTargetArn": {
+                  "Fn::GetAtt": [
+                    "DeadLetterQueue",
+                    "Arn"
+                  ]
+                },
+                "maxReceiveCount": 2
+              }
+            }
+          },
+          "DeadLetterQueue": {
+            "Type": "AWS::SQS::Queue",
+            "Properties": {
+              "QueueName": "fault-tolerant-tasks-manager-dev-dlq"
+            }
+          },
+          "TasksTable": {
+            "Type": "AWS::DynamoDB::Table",
+            "Properties": {
+              "TableName": "tasksTable",
+              "BillingMode": "PAY_PER_REQUEST",
+              "AttributeDefinitions": [
+                {
+                  "AttributeName": "taskId",
+                  "AttributeType": "S"
+                }
+              ],
+              "KeySchema": [
+                {
+                  "AttributeName": "taskId",
+                  "KeyType": "HASH"
+                }
+              ]
+            }
+          }
+        },
+        "Outputs": {
+          "ServerlessDeploymentBucketName": {
+            "Value": "serverless-framework-deployments-us-east-1-f9f81e63-83f0",
+            "Export": {
+              "Name": "sls-fault-tolerant-tasks-manager-dev-ServerlessDeploymentBucketName"
+            }
+          },
+          "SubmitTaskLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "SubmitTaskLambdaVersionMDk3Ozn5AF4otsYhjNEmrVpQTfdcfI3DqVgxLuO3k"
+            },
+            "Export": {
+              "Name": "sls-fault-tolerant-tasks-manager-dev-SubmitTaskLambdaFunctionQualifiedArn"
+            }
+          },
+          "GetTasksLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "GetTasksLambdaVersionlEfD9o5qXJgGadrRqX0aPzncfLpsPTzqLLZr3L9MXY"
+            },
+            "Export": {
+              "Name": "sls-fault-tolerant-tasks-manager-dev-GetTasksLambdaFunctionQualifiedArn"
+            }
+          },
+          "ProcessTaskLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "ProcessTaskLambdaVersionSKuHCBQhUrHq29Kh5RPLjNd4lv28uSdWjvS6SCw"
+            },
+            "Export": {
+              "Name": "sls-fault-tolerant-tasks-manager-dev-ProcessTaskLambdaFunctionQualifiedArn"
+            }
+          },
+          "DlqLoggerLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "DlqLoggerLambdaVersionviwAzWPFF16MKjkBIPgxsxQlfVLDmmbs6qV70I1fzs"
+            },
+            "Export": {
+              "Name": "sls-fault-tolerant-tasks-manager-dev-DlqLoggerLambdaFunctionQualifiedArn"
+            }
+          },
+          "ServiceEndpoint": {
+            "Description": "URL of the service endpoint",
+            "Value": {
+              "Fn::Join": [
+                "",
+                [
+                  "https://",
+                  {
+                    "Ref": "ApiGatewayRestApi"
+                  },
+                  ".execute-api.",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ".",
+                  {
+                    "Ref": "AWS::URLSuffix"
+                  },
+                  "/dev"
+                ]
+              ]
+            },
+            "Export": {
+              "Name": "sls-fault-tolerant-tasks-manager-dev-ServiceEndpoint"
+            }
+          }
+        }
+      },
+      "vpc": {}
+    },
+    "dashboard": {
+      "isEnabledForService": false,
+      "requiredAuthentication": false,
+      "orgFeaturesInUse": null,
+      "orgObservabilityIntegrations": null,
+      "serviceAppId": null,
+      "serviceProvider": null,
+      "instanceParameters": null
+    },
+    "serviceRawFile": "service: fault-tolerant-tasks-manager\n\nprovider:\n  name: aws\n  runtime: nodejs18.x\n  region: us-east-1\n  iamManagedPolicies:\n    - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole\n  environment:\n    TASKS_TABLE: tasksTable\n    QUEUE_URL: { Ref: TasksQueue }\n    ALERTS_TOPIC_ARN: { Ref: DlqAlertsTopic }\n    FAIL_RATE: \"0.3\"\n    BACKOFF_BASE_SEC: \"5\"\n    BACKOFF_MAX_SEC: \"900\"\n    BACKOFF_JITTER: \"full\"\n  iam:\n    role:\n      statements:\n        - Effect: Allow\n          Action:\n          - dynamodb:DescribeTable\n          - dynamodb:GetItem\n          - dynamodb:PutItem\n          - dynamodb:UpdateItem\n          - dynamodb:DeleteItem\n          - dynamodb:Query\n          - dynamodb:Scan\n          Resource:\n            - { \"Fn::GetAtt\": [ \"TasksTable\", \"Arn\" ] }\n            - { \"Fn::Sub\": \"${TasksTable.Arn}/index/*\" }\n        - Effect: Allow\n          Action:\n          - sqs:SendMessage\n          - sqs:ChangeMessageVisibility\n          - sqs:ReceiveMessage\n          - sqs:DeleteMessage\n          Resource:\n          - { \"Fn::GetAtt\": [ \"TasksQueue\", \"Arn\" ] }\n        - Effect: Allow\n          Action:\n            - sns:Publish\n          Resource:\n            - { Ref: DlqAlertsTopic }\n\nfunctions:\n  submitTask:\n    handler: src/handlers/submitTask.handler\n    events:\n      - http:\n          path: tasks\n          method: post\n          cors: true\n  getTasks:\n    handler: src/handlers/getTasks.handler\n    events:\n      - http:\n          path: tasks\n          method: get\n          cors: true\n  processTask:\n    handler: src/handlers/processTask.handler\n    events:\n      - sqs:\n          arn:\n            Fn::GetAtt:\n              - TasksQueue\n              - Arn\n          batchSize: 1\n  dlqLogger:\n    handler: src/handlers/dlq.handler\n    events:\n      - sqs:\n          arn:\n            Fn::GetAtt: [ DeadLetterQueue, Arn ]\nresources:\n  Resources:\n    DlqAlertsTopic:\n      Type: AWS::SNS::Topic\n      Properties:\n        TopicName: fault-tolerant-tasks-manager-${sls:stage}-dlq-alerts\n    TasksQueue:\n      Type: AWS::SQS::Queue\n      Properties:\n        QueueName: fault-tolerant-tasks-manager-${sls:stage}-tasks\n        RedrivePolicy:\n          deadLetterTargetArn: { \"Fn::GetAtt\": [ \"DeadLetterQueue\", \"Arn\" ] }\n          maxReceiveCount: 2\n    DeadLetterQueue:\n      Type: AWS::SQS::Queue\n      Properties:\n        QueueName: fault-tolerant-tasks-manager-${sls:stage}-dlq\n    TasksTable:\n      Type: AWS::DynamoDB::Table\n      Properties:\n        TableName: tasksTable\n        BillingMode: PAY_PER_REQUEST\n        AttributeDefinitions:\n          - AttributeName: taskId\n            AttributeType: S\n        KeySchema:\n          - AttributeName: taskId\n            KeyType: HASH\n",
+    "command": [
+      "deploy"
+    ],
+    "options": {},
+    "orgId": "8ed41fc2-a99b-4b6d-8902-29b80ca9290e",
+    "orgName": "annapersonal",
+    "userId": "GwHvlPHqn1mldTlSYT",
+    "userName": "annapersonal",
+    "serviceProviderAwsAccountId": "058264135319",
+    "serviceProviderAwsCfStackName": "fault-tolerant-tasks-manager-dev",
+    "serviceProviderAwsCfStackId": "arn:aws:cloudformation:us-east-1:058264135319:stack/fault-tolerant-tasks-manager-dev/874ad530-8d94-11f0-bd2d-12ef95f745d1",
+    "serviceProviderAwsCfStackCreated": "2025-09-09T15:49:11.455Z",
+    "serviceProviderAwsCfStackUpdated": "2025-09-09T16:42:43.616Z",
+    "serviceProviderAwsCfStackStatus": "UPDATE_COMPLETE",
+    "serviceProviderAwsCfStackOutputs": [
+      {
+        "OutputKey": "ProcessTaskLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:us-east-1:058264135319:function:fault-tolerant-tasks-manager-dev-processTask:26",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-fault-tolerant-tasks-manager-dev-ProcessTaskLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "GetTasksLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:us-east-1:058264135319:function:fault-tolerant-tasks-manager-dev-getTasks:26",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-fault-tolerant-tasks-manager-dev-GetTasksLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "DlqLoggerLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:us-east-1:058264135319:function:fault-tolerant-tasks-manager-dev-dlqLogger:26",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-fault-tolerant-tasks-manager-dev-DlqLoggerLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "SubmitTaskLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:us-east-1:058264135319:function:fault-tolerant-tasks-manager-dev-submitTask:26",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-fault-tolerant-tasks-manager-dev-SubmitTaskLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "ServiceEndpoint",
+        "OutputValue": "https://4u4zsn29yj.execute-api.us-east-1.amazonaws.com/dev",
+        "Description": "URL of the service endpoint",
+        "ExportName": "sls-fault-tolerant-tasks-manager-dev-ServiceEndpoint"
+      },
+      {
+        "OutputKey": "ServerlessDeploymentBucketName",
+        "OutputValue": "serverless-framework-deployments-us-east-1-f9f81e63-83f0",
+        "ExportName": "sls-fault-tolerant-tasks-manager-dev-ServerlessDeploymentBucketName"
+      }
+    ],
+    "compiledCloudFormationTemplate": {
+      "AWSTemplateFormatVersion": "2010-09-09",
+      "Description": "The AWS CloudFormation template for this Serverless application",
+      "Resources": {
+        "SubmitTaskLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/fault-tolerant-tasks-manager-dev-submitTask"
+          }
+        },
+        "GetTasksLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/fault-tolerant-tasks-manager-dev-getTasks"
+          }
+        },
+        "ProcessTaskLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/fault-tolerant-tasks-manager-dev-processTask"
+          }
+        },
+        "DlqLoggerLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/fault-tolerant-tasks-manager-dev-dlqLogger"
+          }
+        },
+        "IamRoleLambdaExecution": {
+          "Type": "AWS::IAM::Role",
+          "Properties": {
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": [
+                      "lambda.amazonaws.com"
+                    ]
+                  },
+                  "Action": [
+                    "sts:AssumeRole"
+                  ]
+                }
+              ]
+            },
+            "Policies": [
+              {
+                "PolicyName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "fault-tolerant-tasks-manager",
+                      "dev",
+                      "lambda"
+                    ]
+                  ]
+                },
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:CreateLogStream",
+                        "logs:CreateLogGroup",
+                        "logs:TagResource"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/fault-tolerant-tasks-manager-dev*:*"
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:PutLogEvents"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/fault-tolerant-tasks-manager-dev*:*:*"
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "dynamodb:DescribeTable",
+                        "dynamodb:GetItem",
+                        "dynamodb:PutItem",
+                        "dynamodb:UpdateItem",
+                        "dynamodb:DeleteItem",
+                        "dynamodb:Query",
+                        "dynamodb:Scan"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::GetAtt": [
+                            "TasksTable",
+                            "Arn"
+                          ]
+                        },
+                        {
+                          "Fn::Sub": "${TasksTable.Arn}/index/*"
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "sqs:SendMessage",
+                        "sqs:ChangeMessageVisibility",
+                        "sqs:ReceiveMessage",
+                        "sqs:DeleteMessage"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::GetAtt": [
+                            "TasksQueue",
+                            "Arn"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "sns:Publish"
+                      ],
+                      "Resource": [
+                        {
+                          "Ref": "DlqAlertsTopic"
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "sqs:ReceiveMessage",
+                        "sqs:DeleteMessage",
+                        "sqs:GetQueueAttributes"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::GetAtt": [
+                            "TasksQueue",
+                            "Arn"
+                          ]
+                        },
+                        {
+                          "Fn::GetAtt": [
+                            "DeadLetterQueue",
+                            "Arn"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "Path": "/",
+            "RoleName": {
+              "Fn::Join": [
+                "-",
+                [
+                  "fault-tolerant-tasks-manager",
+                  "dev",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  "lambdaRole"
+                ]
+              ]
+            },
+            "ManagedPolicyArns": [
+              "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+            ]
+          }
+        },
+        "SubmitTaskLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-us-east-1-f9f81e63-83f0",
+              "S3Key": "serverless/fault-tolerant-tasks-manager/dev/1757436948278-2025-09-09T16:55:48.278Z/fault-tolerant-tasks-manager.zip"
+            },
+            "Handler": "src/handlers/submitTask.handler",
+            "Runtime": "nodejs18.x",
+            "FunctionName": "fault-tolerant-tasks-manager-dev-submitTask",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "TASKS_TABLE": "tasksTable",
+                "QUEUE_URL": {
+                  "Ref": "TasksQueue"
+                },
+                "ALERTS_TOPIC_ARN": {
+                  "Ref": "DlqAlertsTopic"
+                },
+                "FAIL_RATE": "0.3",
+                "BACKOFF_BASE_SEC": "5",
+                "BACKOFF_MAX_SEC": "900",
+                "BACKOFF_JITTER": "full",
+                "NODE_OPTIONS": "--enable-source-maps"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "SubmitTaskLogGroup"
+          ]
+        },
+        "GetTasksLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-us-east-1-f9f81e63-83f0",
+              "S3Key": "serverless/fault-tolerant-tasks-manager/dev/1757436948278-2025-09-09T16:55:48.278Z/fault-tolerant-tasks-manager.zip"
+            },
+            "Handler": "src/handlers/getTasks.handler",
+            "Runtime": "nodejs18.x",
+            "FunctionName": "fault-tolerant-tasks-manager-dev-getTasks",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "TASKS_TABLE": "tasksTable",
+                "QUEUE_URL": {
+                  "Ref": "TasksQueue"
+                },
+                "ALERTS_TOPIC_ARN": {
+                  "Ref": "DlqAlertsTopic"
+                },
+                "FAIL_RATE": "0.3",
+                "BACKOFF_BASE_SEC": "5",
+                "BACKOFF_MAX_SEC": "900",
+                "BACKOFF_JITTER": "full",
+                "NODE_OPTIONS": "--enable-source-maps"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "GetTasksLogGroup"
+          ]
+        },
+        "ProcessTaskLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-us-east-1-f9f81e63-83f0",
+              "S3Key": "serverless/fault-tolerant-tasks-manager/dev/1757436948278-2025-09-09T16:55:48.278Z/fault-tolerant-tasks-manager.zip"
+            },
+            "Handler": "src/handlers/processTask.handler",
+            "Runtime": "nodejs18.x",
+            "FunctionName": "fault-tolerant-tasks-manager-dev-processTask",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "TASKS_TABLE": "tasksTable",
+                "QUEUE_URL": {
+                  "Ref": "TasksQueue"
+                },
+                "ALERTS_TOPIC_ARN": {
+                  "Ref": "DlqAlertsTopic"
+                },
+                "FAIL_RATE": "0.3",
+                "BACKOFF_BASE_SEC": "5",
+                "BACKOFF_MAX_SEC": "900",
+                "BACKOFF_JITTER": "full",
+                "NODE_OPTIONS": "--enable-source-maps"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "ProcessTaskLogGroup"
+          ]
+        },
+        "DlqLoggerLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-us-east-1-f9f81e63-83f0",
+              "S3Key": "serverless/fault-tolerant-tasks-manager/dev/1757436948278-2025-09-09T16:55:48.278Z/fault-tolerant-tasks-manager.zip"
+            },
+            "Handler": "src/handlers/dlq.handler",
+            "Runtime": "nodejs18.x",
+            "FunctionName": "fault-tolerant-tasks-manager-dev-dlqLogger",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "TASKS_TABLE": "tasksTable",
+                "QUEUE_URL": {
+                  "Ref": "TasksQueue"
+                },
+                "ALERTS_TOPIC_ARN": {
+                  "Ref": "DlqAlertsTopic"
+                },
+                "FAIL_RATE": "0.3",
+                "BACKOFF_BASE_SEC": "5",
+                "BACKOFF_MAX_SEC": "900",
+                "BACKOFF_JITTER": "full",
+                "NODE_OPTIONS": "--enable-source-maps"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "DlqLoggerLogGroup"
+          ]
+        },
+        "SubmitTaskLambdaVersionMDk3Ozn5AF4otsYhjNEmrVpQTfdcfI3DqVgxLuO3k": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "SubmitTaskLambdaFunction"
+            },
+            "CodeSha256": "ceaz0ZrUDcF6hrA8XNgXsjJd669nXrD9Bl/HriVmzHo="
+          }
+        },
+        "GetTasksLambdaVersionlEfD9o5qXJgGadrRqX0aPzncfLpsPTzqLLZr3L9MXY": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "GetTasksLambdaFunction"
+            },
+            "CodeSha256": "ceaz0ZrUDcF6hrA8XNgXsjJd669nXrD9Bl/HriVmzHo="
+          }
+        },
+        "ProcessTaskLambdaVersionSKuHCBQhUrHq29Kh5RPLjNd4lv28uSdWjvS6SCw": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "ProcessTaskLambdaFunction"
+            },
+            "CodeSha256": "ceaz0ZrUDcF6hrA8XNgXsjJd669nXrD9Bl/HriVmzHo="
+          }
+        },
+        "DlqLoggerLambdaVersionviwAzWPFF16MKjkBIPgxsxQlfVLDmmbs6qV70I1fzs": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "DlqLoggerLambdaFunction"
+            },
+            "CodeSha256": "ceaz0ZrUDcF6hrA8XNgXsjJd669nXrD9Bl/HriVmzHo="
+          }
+        },
+        "ApiGatewayRestApi": {
+          "Type": "AWS::ApiGateway::RestApi",
+          "Properties": {
+            "Name": "dev-fault-tolerant-tasks-manager",
+            "EndpointConfiguration": {
+              "Types": [
+                "EDGE"
+              ]
+            },
+            "Policy": ""
+          }
+        },
+        "ApiGatewayResourceTasks": {
+          "Type": "AWS::ApiGateway::Resource",
+          "Properties": {
+            "ParentId": {
+              "Fn::GetAtt": [
+                "ApiGatewayRestApi",
+                "RootResourceId"
+              ]
+            },
+            "PathPart": "tasks",
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            }
+          }
+        },
+        "ApiGatewayMethodTasksOptions": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "AuthorizationType": "NONE",
+            "HttpMethod": "OPTIONS",
+            "MethodResponses": [
+              {
+                "StatusCode": "200",
+                "ResponseParameters": {
+                  "method.response.header.Access-Control-Allow-Origin": true,
+                  "method.response.header.Access-Control-Allow-Headers": true,
+                  "method.response.header.Access-Control-Allow-Methods": true
+                },
+                "ResponseModels": {}
+              }
+            ],
+            "RequestParameters": {},
+            "Integration": {
+              "Type": "MOCK",
+              "RequestTemplates": {
+                "application/json": "{statusCode:200}"
+              },
+              "ContentHandling": "CONVERT_TO_TEXT",
+              "IntegrationResponses": [
+                {
+                  "StatusCode": "200",
+                  "ResponseParameters": {
+                    "method.response.header.Access-Control-Allow-Origin": "'*'",
+                    "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,X-Amzn-Trace-Id'",
+                    "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,POST'"
+                  },
+                  "ResponseTemplates": {
+                    "application/json": ""
+                  }
+                }
+              ]
+            },
+            "ResourceId": {
+              "Ref": "ApiGatewayResourceTasks"
+            },
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            }
+          }
+        },
+        "ApiGatewayMethodTasksPost": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "HttpMethod": "POST",
+            "RequestParameters": {},
+            "ResourceId": {
+              "Ref": "ApiGatewayResourceTasks"
+            },
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "ApiKeyRequired": "<REDACTED>",
+            "AuthorizationType": "NONE",
+            "Integration": {
+              "IntegrationHttpMethod": "POST",
+              "Type": "AWS_PROXY",
+              "Uri": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":apigateway:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":lambda:path/2015-03-31/functions/",
+                    {
+                      "Fn::GetAtt": [
+                        "SubmitTaskLambdaFunction",
+                        "Arn"
+                      ]
+                    },
+                    "/invocations"
+                  ]
+                ]
+              }
+            },
+            "MethodResponses": []
+          },
+          "DependsOn": [
+            "SubmitTaskLambdaPermissionApiGateway"
+          ]
+        },
+        "ApiGatewayMethodTasksGet": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "HttpMethod": "GET",
+            "RequestParameters": {},
+            "ResourceId": {
+              "Ref": "ApiGatewayResourceTasks"
+            },
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "ApiKeyRequired": "<REDACTED>",
+            "AuthorizationType": "NONE",
+            "Integration": {
+              "IntegrationHttpMethod": "POST",
+              "Type": "AWS_PROXY",
+              "Uri": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":apigateway:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":lambda:path/2015-03-31/functions/",
+                    {
+                      "Fn::GetAtt": [
+                        "GetTasksLambdaFunction",
+                        "Arn"
+                      ]
+                    },
+                    "/invocations"
+                  ]
+                ]
+              }
+            },
+            "MethodResponses": []
+          },
+          "DependsOn": [
+            "GetTasksLambdaPermissionApiGateway"
+          ]
+        },
+        "ApiGatewayDeployment1757436941645": {
+          "Type": "AWS::ApiGateway::Deployment",
+          "Properties": {
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "StageName": "dev"
+          },
+          "DependsOn": [
+            "ApiGatewayMethodTasksOptions",
+            "ApiGatewayMethodTasksPost",
+            "ApiGatewayMethodTasksGet"
+          ]
+        },
+        "SubmitTaskLambdaPermissionApiGateway": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "SubmitTaskLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Ref": "ApiGatewayRestApi"
+                  },
+                  "/*/*"
+                ]
+              ]
+            }
+          }
+        },
+        "GetTasksLambdaPermissionApiGateway": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "GetTasksLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Ref": "ApiGatewayRestApi"
+                  },
+                  "/*/*"
+                ]
+              ]
+            }
+          }
+        },
+        "ProcessTaskEventSourceMappingSQSTasksQueue": {
+          "Type": "AWS::Lambda::EventSourceMapping",
+          "DependsOn": [
+            "IamRoleLambdaExecution"
+          ],
+          "Properties": {
+            "BatchSize": 1,
+            "EventSourceArn": {
+              "Fn::GetAtt": [
+                "TasksQueue",
+                "Arn"
+              ]
+            },
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "ProcessTaskLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Enabled": true
+          }
+        },
+        "DlqLoggerEventSourceMappingSQSDeadLetterQueue": {
+          "Type": "AWS::Lambda::EventSourceMapping",
+          "DependsOn": [
+            "IamRoleLambdaExecution"
+          ],
+          "Properties": {
+            "BatchSize": 10,
+            "EventSourceArn": {
+              "Fn::GetAtt": [
+                "DeadLetterQueue",
+                "Arn"
+              ]
+            },
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "DlqLoggerLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Enabled": true
+          }
+        },
+        "DlqAlertsTopic": {
+          "Type": "AWS::SNS::Topic",
+          "Properties": {
+            "TopicName": "fault-tolerant-tasks-manager-dev-dlq-alerts"
+          }
+        },
+        "TasksQueue": {
+          "Type": "AWS::SQS::Queue",
+          "Properties": {
+            "QueueName": "fault-tolerant-tasks-manager-dev-tasks",
+            "RedrivePolicy": {
+              "deadLetterTargetArn": {
+                "Fn::GetAtt": [
+                  "DeadLetterQueue",
+                  "Arn"
+                ]
+              },
+              "maxReceiveCount": 2
+            }
+          }
+        },
+        "DeadLetterQueue": {
+          "Type": "AWS::SQS::Queue",
+          "Properties": {
+            "QueueName": "fault-tolerant-tasks-manager-dev-dlq"
+          }
+        },
+        "TasksTable": {
+          "Type": "AWS::DynamoDB::Table",
+          "Properties": {
+            "TableName": "tasksTable",
+            "BillingMode": "PAY_PER_REQUEST",
+            "AttributeDefinitions": [
+              {
+                "AttributeName": "taskId",
+                "AttributeType": "S"
+              }
+            ],
+            "KeySchema": [
+              {
+                "AttributeName": "taskId",
+                "KeyType": "HASH"
+              }
+            ]
+          }
+        }
+      },
+      "Outputs": {
+        "ServerlessDeploymentBucketName": {
+          "Value": "serverless-framework-deployments-us-east-1-f9f81e63-83f0",
+          "Export": {
+            "Name": "sls-fault-tolerant-tasks-manager-dev-ServerlessDeploymentBucketName"
+          }
+        },
+        "SubmitTaskLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "SubmitTaskLambdaVersionMDk3Ozn5AF4otsYhjNEmrVpQTfdcfI3DqVgxLuO3k"
+          },
+          "Export": {
+            "Name": "sls-fault-tolerant-tasks-manager-dev-SubmitTaskLambdaFunctionQualifiedArn"
+          }
+        },
+        "GetTasksLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "GetTasksLambdaVersionlEfD9o5qXJgGadrRqX0aPzncfLpsPTzqLLZr3L9MXY"
+          },
+          "Export": {
+            "Name": "sls-fault-tolerant-tasks-manager-dev-GetTasksLambdaFunctionQualifiedArn"
+          }
+        },
+        "ProcessTaskLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "ProcessTaskLambdaVersionSKuHCBQhUrHq29Kh5RPLjNd4lv28uSdWjvS6SCw"
+          },
+          "Export": {
+            "Name": "sls-fault-tolerant-tasks-manager-dev-ProcessTaskLambdaFunctionQualifiedArn"
+          }
+        },
+        "DlqLoggerLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "DlqLoggerLambdaVersionviwAzWPFF16MKjkBIPgxsxQlfVLDmmbs6qV70I1fzs"
+          },
+          "Export": {
+            "Name": "sls-fault-tolerant-tasks-manager-dev-DlqLoggerLambdaFunctionQualifiedArn"
+          }
+        },
+        "ServiceEndpoint": {
+          "Description": "URL of the service endpoint",
+          "Value": {
+            "Fn::Join": [
+              "",
+              [
+                "https://",
+                {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                ".execute-api.",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ".",
+                {
+                  "Ref": "AWS::URLSuffix"
+                },
+                "/dev"
+              ]
+            ]
+          },
+          "Export": {
+            "Name": "sls-fault-tolerant-tasks-manager-dev-ServiceEndpoint"
+          }
+        }
+      }
+    }
+  }
+}

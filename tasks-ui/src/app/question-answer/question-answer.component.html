@@ -1,0 +1,51 @@
+<div class="task-page">
+  <!-- Page title -->
+  <header class="page-title">Test</header>
+
+  <!-- Main container -->
+  <section class="task-container">
+    <!-- Question -->
+    <p-card header="QUESTION:" class="question-card">
+      <p>
+        Lorem ipsum dolor sit amet consectetur. Et sagittis morbi accumsan ultricies eu
+        rhoncus. Ultrices rhoncus massa duis non id neque?
+      </p>
+    </p-card>
+
+    <!-- Answer -->
+    <p-card header="ANSWER:" class="answer-card">
+      <form [formGroup]="taskForm" (ngSubmit)="onSubmit()">
+        <div class="p-field">
+          <label for="answer" class="sr-only">Answer</label>
+          <textarea
+            id="answer"
+            pInputTextarea
+            formControlName="answer"
+            rows="5"
+            cols="30"
+            placeholder="Enter your answer"
+            maxlength="200">
+          </textarea>
+          <small class="p-d-block char-counter">
+            {{ taskForm.get('answer')?.value?.length || 0 }}/200
+          </small>
+        </div>
+<!--        <p-check-box formControlName="answer" ></p-check-box>-->
+
+        <div class="actions">
+          <p-button
+          label="Submit"
+          badgeSeverity="info"
+
+          class="p-button-help"
+          type="submit"
+          icon="pi pi-check"
+          >
+
+          </p-button>
+        </div>
+      </form>
+    </p-card>
+
+  </section>
+</div>

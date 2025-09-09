@@ -1,0 +1,103 @@
+service: be-repo-manager
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  iamManagedPolicies:
+    - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+  environment:
+    TASKS_TABLE: tasksTable
+    QUEUE_URL: { Ref: TasksQueue }
+    ALERTS_TOPIC_ARN: { Ref: DlqAlertsTopic }
+    FAIL_RATE: "0.3"
+    BACKOFF_BASE_SEC: "5"
+    BACKOFF_MAX_SEC: "900"
+    BACKOFF_JITTER: "full"
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+          - dynamodb:DescribeTable
+          - dynamodb:GetItem
+          - dynamodb:PutItem
+          - dynamodb:UpdateItem
+          - dynamodb:DeleteItem
+          - dynamodb:Query
+          - dynamodb:Scan
+          Resource:
+            - { "Fn::GetAtt": [ "TasksTable", "Arn" ] }
+            - { "Fn::Sub": "${TasksTable.Arn}/index/*" }
+        - Effect: Allow
+          Action:
+          - sqs:SendMessage
+          - sqs:ChangeMessageVisibility
+          - sqs:ReceiveMessage
+          - sqs:DeleteMessage
+          Resource:
+          - { "Fn::GetAtt": [ "TasksQueue", "Arn" ] }
+        - Effect: Allow
+          Action:
+            - sns:Publish
+          Resource:
+            - { Ref: DlqAlertsTopic }
+
+functions:
+  submitTask:
+    handler: src/handlers/submitTask.handler
+    events:
+      - http:
+          path: tasks
+          method: post
+          cors: true
+  getTasks:
+    handler: src/handlers/getTasks.handler
+    events:
+      - http:
+          path: tasks
+          method: get
+          cors: true
+  processTask:
+    handler: src/handlers/processTask.handler
+    events:
+      - sqs:
+          arn:
+            Fn::GetAtt:
+              - TasksQueue
+              - Arn
+          batchSize: 1
+  dlqLogger:
+    handler: src/handlers/dlq.handler
+    events:
+      - sqs:
+          arn:
+            Fn::GetAtt: [ DeadLetterQueue, Arn ]
+resources:
+  Resources:
+    DlqAlertsTopic:
+      Type: AWS::SNS::Topic
+      Properties:
+        TopicName: be-repo-manager-${sls:stage}-dlq-alerts
+    TasksQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        QueueName: be-repo-manager-${sls:stage}-tasks
+        RedrivePolicy:
+          deadLetterTargetArn: { "Fn::GetAtt": [ "DeadLetterQueue", "Arn" ] }
+          maxReceiveCount: 2
+    DeadLetterQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        QueueName: be-repo-manager-${sls:stage}-dlq
+    TasksTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: tasksTable
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: taskId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: taskId
+            KeyType: HASH

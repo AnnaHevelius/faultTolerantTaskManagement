@@ -1,0 +1,47 @@
+<div class="dashboard-container">
+
+  <!-- Task Table (desktop) -->
+  <p-table
+    [value]="(tasksList$ | async) ?? []"
+    responsiveLayout="stack"
+    [breakpoint]="'960px'"
+    class="p-mt-4"
+    size="large"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Task ID</th>
+        <th>Answer</th>
+        <th>Status</th>
+        <th>Retries</th>
+        <th>Error Message</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-task>
+      <tr>
+        <td>{{ task.taskId }}</td>
+        <td>{{ task.answer }}</td>
+        <td class="task-status">
+          <task-status [label]="task.status"></task-status>
+        </td>
+        <td>{{ task.retries }}</td>
+        <td>{{ task.errorMessage || '-' }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <!-- Refresh Button -->
+  <div class="refresh-btn">
+    <button
+      pButton
+      type="button"
+      icon="pi pi-refresh"
+      label="Refresh table"
+      (click)="onRefresh()"
+    ></button>
+  </div>
+
+  <!-- Loader -->
+  <p-progressSpinner *ngIf="loading"></p-progressSpinner>
+</div>
