@@ -13,6 +13,7 @@ import {Card} from "primeng/card";
 import {MenuComponent} from '../menu-component/menu.component';
 import { NgxsModule } from '@ngxs/store';
 import { TasksState } from '../store/tasks/tasks.state';
+import { BlockUIModule } from 'primeng/blockui';
 
 
 @NgModule({
@@ -31,6 +32,7 @@ import { TasksState } from '../store/tasks/tasks.state';
         MenubarModule,
         Card,
         MenuComponent,
+      BlockUIModule,
     ]
 })
 export class DashboardModule { }

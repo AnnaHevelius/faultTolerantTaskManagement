@@ -1,15 +1,12 @@
-import { CommonModule } from '@angular/common';
 import {
   Component, OnInit,
 } from '@angular/core';
-import { Card } from 'primeng/card';
-import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {Button} from 'primeng/button';
-import {TaskService} from '../services/task-http.service';
-import {MenuComponent} from '../menu-component/menu.component';
+import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import {TaskService} from '../services/task-http.service';;
 import {TokenService} from '../services/token.service';
-import {Store} from '@ngxs/store';
+import {Store, Actions, ofActionDispatched, ofActionCompleted, ofActionErrored} from '@ngxs/store';
 import {SubmitTask} from '../store/tasks/tasks.actions';
+import {mapTo, merge, Observable, shareReplay, startWith} from 'rxjs';
 
 @Component({
   selector: 'app-answering-page',
@@ -19,17 +16,26 @@ import {SubmitTask} from '../store/tasks/tasks.actions';
 })
 export class AnsweringPageComponent implements OnInit {
   taskForm!: FormGroup;
+  submitLoading$!: Observable<boolean>;
+
   constructor(
     private fb: FormBuilder,
     private readonly taskService: TaskService,
     private tokenService: TokenService,
-    private store: Store
+    private store: Store,
+    private actions: Actions,
     ) {}
 
   ngOnInit() {
     this.initTask();
     this.tokenService.applyTokens();
     this.taskForm.patchValue({ taskId: this.generateTaskId() });
+
+    this.submitLoading$ = merge(
+      this.actions.pipe(ofActionDispatched(SubmitTask), mapTo(true)),
+      this.actions.pipe(ofActionCompleted(SubmitTask), mapTo(false)),
+      this.actions.pipe(ofActionErrored(SubmitTask), mapTo(false)),
+    ).pipe(startWith(false), shareReplay(1));
 
   }
 

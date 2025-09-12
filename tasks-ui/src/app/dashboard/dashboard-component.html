@@ -76,3 +76,11 @@
   <!-- Loader -->
 <!--  <p-progressSpinner *ngIf="loading"></p-progressSpinner>-->
 </div>
+<p-blockui [blocked]="(loading$ | async) ?? false">
+  <ng-template pTemplate="content">
+    <div class="app-loader">
+      <p-progress-spinner [style]="{ width: '48px', height: '48px' }" strokeWidth="8" />
+      <span>Refreshing…</span>
+    </div>
+  </ng-template>
+</p-blockui>

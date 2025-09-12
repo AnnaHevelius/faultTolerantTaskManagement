@@ -2,8 +2,6 @@ import {Component, OnInit, Inject} from '@angular/core';
 import {TaskService} from '../services/task-http.service';
 import {BehaviorSubject, map, Observable} from 'rxjs';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { DOCUMENT } from '@angular/common';
-import {Router} from '@angular/router';
 import {TokenService} from '../services/token.service';
 import {Select, Store} from '@ngxs/store';
 import {TasksState} from '../store/tasks/tasks.state';

@@ -8,15 +8,22 @@ import {Card} from 'primeng/card';
 import {ReactiveFormsModule} from '@angular/forms';
 import {Button} from 'primeng/button';
 import {MenuComponent} from '../menu-component/menu.component';
+import {BlockUI, BlockUIModule} from 'primeng/blockui';
+import {PrimeTemplate} from 'primeng/api';
+import {ProgressSpinner} from 'primeng/progressspinner';
 
 @NgModule({
   declarations: [AnsweringPageComponent],
   imports: [
     CommonModule, Card, ReactiveFormsModule, Button, MenuComponent,
     RouterModule.forChild([
-      { path: '', component: AnsweringPageComponent },
+      {path: '', component: AnsweringPageComponent},
     ]),
     NgxsModule.forFeature([TasksState]),
+    BlockUI,
+    PrimeTemplate,
+    ProgressSpinner,
+    BlockUIModule,
   ]
 
 })
