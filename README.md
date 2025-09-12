@@ -8,7 +8,7 @@ It demonstrates an **event-driven architecture** using **AWS Serverless services
 ## 📂 Repository Structure
 
 - **backend/** → Node.js service deployed via Serverless Framework  
-- **frontend/** → Angular application (planned with NGXS for state management, but NGXS is not implemented yet)
+- **frontend/** → Angular application
 
 ---
 
