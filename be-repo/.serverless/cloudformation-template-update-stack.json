@@ -5,25 +5,25 @@
     "SubmitTaskLogGroup": {
       "Type": "AWS::Logs::LogGroup",
       "Properties": {
-        "LogGroupName": "/aws/lambda/fault-tolerant-tasks-manager-dev-submitTask"
+        "LogGroupName": "/aws/lambda/be-repo-manager-dev-submitTask"
       }
     },
     "GetTasksLogGroup": {
       "Type": "AWS::Logs::LogGroup",
       "Properties": {
-        "LogGroupName": "/aws/lambda/fault-tolerant-tasks-manager-dev-getTasks"
+        "LogGroupName": "/aws/lambda/be-repo-manager-dev-getTasks"
       }
     },
     "ProcessTaskLogGroup": {
       "Type": "AWS::Logs::LogGroup",
       "Properties": {
-        "LogGroupName": "/aws/lambda/fault-tolerant-tasks-manager-dev-processTask"
+        "LogGroupName": "/aws/lambda/be-repo-manager-dev-processTask"
       }
     },
     "DlqLoggerLogGroup": {
       "Type": "AWS::Logs::LogGroup",
       "Properties": {
-        "LogGroupName": "/aws/lambda/fault-tolerant-tasks-manager-dev-dlqLogger"
+        "LogGroupName": "/aws/lambda/be-repo-manager-dev-dlqLogger"
       }
     },
     "IamRoleLambdaExecution": {
@@ -51,7 +51,7 @@
               "Fn::Join": [
                 "-",
                 [
-                  "fault-tolerant-tasks-manager",
+                  "be-repo-manager",
                   "dev",
                   "lambda"
                 ]
@@ -69,7 +69,7 @@
                   ],
                   "Resource": [
                     {
-                      "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/fault-tolerant-tasks-manager-dev*:*"
+                      "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/be-repo-manager-dev*:*"
                     }
                   ]
                 },
@@ -80,7 +80,7 @@
                   ],
                   "Resource": [
                     {
-                      "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/fault-tolerant-tasks-manager-dev*:*:*"
+                      "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/be-repo-manager-dev*:*:*"
                     }
                   ]
                 },
@@ -113,6 +113,7 @@
                     "sqs:SendMessage",
                     "sqs:ChangeMessageVisibility",
                     "sqs:ReceiveMessage",
+                    "sqs:GetQueueAttributes",
                     "sqs:DeleteMessage"
                   ],
                   "Resource": [
@@ -166,7 +167,7 @@
           "Fn::Join": [
             "-",
             [
-              "fault-tolerant-tasks-manager",
+              "be-repo-manager",
               "dev",
               {
                 "Ref": "AWS::Region"
@@ -185,11 +186,11 @@
       "Properties": {
         "Code": {
           "S3Bucket": "serverless-framework-deployments-us-east-1-f9f81e63-83f0",
-          "S3Key": "serverless/fault-tolerant-tasks-manager/dev/1757436948278-2025-09-09T16:55:48.278Z/fault-tolerant-tasks-manager.zip"
+          "S3Key": "serverless/be-repo-manager/dev/1757648921727-2025-09-12T03:48:41.727Z/be-repo-manager.zip"
         },
         "Handler": "src/handlers/submitTask.handler",
         "Runtime": "nodejs18.x",
-        "FunctionName": "fault-tolerant-tasks-manager-dev-submitTask",
+        "FunctionName": "be-repo-manager-dev-submitTask",
         "MemorySize": 1024,
         "Timeout": 6,
         "Environment": {
@@ -202,8 +203,8 @@
               "Ref": "DlqAlertsTopic"
             },
             "FAIL_RATE": "0.3",
-            "BACKOFF_BASE_SEC": "5",
-            "BACKOFF_MAX_SEC": "900",
+            "BACKOFF_BASE_SEC": "8",
+            "BACKOFF_MAX_SEC": "15",
             "BACKOFF_JITTER": "full",
             "NODE_OPTIONS": "--enable-source-maps"
           }
@@ -224,11 +225,11 @@
       "Properties": {
         "Code": {
           "S3Bucket": "serverless-framework-deployments-us-east-1-f9f81e63-83f0",
-          "S3Key": "serverless/fault-tolerant-tasks-manager/dev/1757436948278-2025-09-09T16:55:48.278Z/fault-tolerant-tasks-manager.zip"
+          "S3Key": "serverless/be-repo-manager/dev/1757648921727-2025-09-12T03:48:41.727Z/be-repo-manager.zip"
         },
         "Handler": "src/handlers/getTasks.handler",
         "Runtime": "nodejs18.x",
-        "FunctionName": "fault-tolerant-tasks-manager-dev-getTasks",
+        "FunctionName": "be-repo-manager-dev-getTasks",
         "MemorySize": 1024,
         "Timeout": 6,
         "Environment": {
@@ -241,8 +242,8 @@
               "Ref": "DlqAlertsTopic"
             },
             "FAIL_RATE": "0.3",
-            "BACKOFF_BASE_SEC": "5",
-            "BACKOFF_MAX_SEC": "900",
+            "BACKOFF_BASE_SEC": "8",
+            "BACKOFF_MAX_SEC": "15",
             "BACKOFF_JITTER": "full",
             "NODE_OPTIONS": "--enable-source-maps"
           }
@@ -263,11 +264,11 @@
       "Properties": {
         "Code": {
           "S3Bucket": "serverless-framework-deployments-us-east-1-f9f81e63-83f0",
-          "S3Key": "serverless/fault-tolerant-tasks-manager/dev/1757436948278-2025-09-09T16:55:48.278Z/fault-tolerant-tasks-manager.zip"
+          "S3Key": "serverless/be-repo-manager/dev/1757648921727-2025-09-12T03:48:41.727Z/be-repo-manager.zip"
         },
         "Handler": "src/handlers/processTask.handler",
         "Runtime": "nodejs18.x",
-        "FunctionName": "fault-tolerant-tasks-manager-dev-processTask",
+        "FunctionName": "be-repo-manager-dev-processTask",
         "MemorySize": 1024,
         "Timeout": 6,
         "Environment": {
@@ -280,8 +281,8 @@
               "Ref": "DlqAlertsTopic"
             },
             "FAIL_RATE": "0.3",
-            "BACKOFF_BASE_SEC": "5",
-            "BACKOFF_MAX_SEC": "900",
+            "BACKOFF_BASE_SEC": "8",
+            "BACKOFF_MAX_SEC": "15",
             "BACKOFF_JITTER": "full",
             "NODE_OPTIONS": "--enable-source-maps"
           }
@@ -302,11 +303,11 @@
       "Properties": {
         "Code": {
           "S3Bucket": "serverless-framework-deployments-us-east-1-f9f81e63-83f0",
-          "S3Key": "serverless/fault-tolerant-tasks-manager/dev/1757436948278-2025-09-09T16:55:48.278Z/fault-tolerant-tasks-manager.zip"
+          "S3Key": "serverless/be-repo-manager/dev/1757648921727-2025-09-12T03:48:41.727Z/be-repo-manager.zip"
         },
         "Handler": "src/handlers/dlq.handler",
         "Runtime": "nodejs18.x",
-        "FunctionName": "fault-tolerant-tasks-manager-dev-dlqLogger",
+        "FunctionName": "be-repo-manager-dev-dlqLogger",
         "MemorySize": 1024,
         "Timeout": 6,
         "Environment": {
@@ -319,8 +320,8 @@
               "Ref": "DlqAlertsTopic"
             },
             "FAIL_RATE": "0.3",
-            "BACKOFF_BASE_SEC": "5",
-            "BACKOFF_MAX_SEC": "900",
+            "BACKOFF_BASE_SEC": "8",
+            "BACKOFF_MAX_SEC": "15",
             "BACKOFF_JITTER": "full",
             "NODE_OPTIONS": "--enable-source-maps"
           }
@@ -336,50 +337,50 @@
         "DlqLoggerLogGroup"
       ]
     },
-    "SubmitTaskLambdaVersionMDk3Ozn5AF4otsYhjNEmrVpQTfdcfI3DqVgxLuO3k": {
+    "SubmitTaskLambdaVersionwutkPUiNUFPGjHtXFlA1BcSp1eUgCyAhLqenzXHOwo": {
       "Type": "AWS::Lambda::Version",
       "DeletionPolicy": "Retain",
       "Properties": {
         "FunctionName": {
           "Ref": "SubmitTaskLambdaFunction"
         },
-        "CodeSha256": "ceaz0ZrUDcF6hrA8XNgXsjJd669nXrD9Bl/HriVmzHo="
+        "CodeSha256": "YLi4pV4QdM57xJIaYimlZZjFwIclc9vIjvHI5+gabJY="
       }
     },
-    "GetTasksLambdaVersionlEfD9o5qXJgGadrRqX0aPzncfLpsPTzqLLZr3L9MXY": {
+    "GetTasksLambdaVersionjAdqu1rnEssrFPXxOC5qJxkpNaE70b4fQe1B5gtoik": {
       "Type": "AWS::Lambda::Version",
       "DeletionPolicy": "Retain",
       "Properties": {
         "FunctionName": {
           "Ref": "GetTasksLambdaFunction"
         },
-        "CodeSha256": "ceaz0ZrUDcF6hrA8XNgXsjJd669nXrD9Bl/HriVmzHo="
+        "CodeSha256": "YLi4pV4QdM57xJIaYimlZZjFwIclc9vIjvHI5+gabJY="
       }
     },
-    "ProcessTaskLambdaVersionSKuHCBQhUrHq29Kh5RPLjNd4lv28uSdWjvS6SCw": {
+    "ProcessTaskLambdaVersionyQzpQ0bbDNjxXbudS80JOqcKhCWN4W8UAHOSF4amXok": {
       "Type": "AWS::Lambda::Version",
       "DeletionPolicy": "Retain",
       "Properties": {
         "FunctionName": {
           "Ref": "ProcessTaskLambdaFunction"
         },
-        "CodeSha256": "ceaz0ZrUDcF6hrA8XNgXsjJd669nXrD9Bl/HriVmzHo="
+        "CodeSha256": "YLi4pV4QdM57xJIaYimlZZjFwIclc9vIjvHI5+gabJY="
       }
     },
-    "DlqLoggerLambdaVersionviwAzWPFF16MKjkBIPgxsxQlfVLDmmbs6qV70I1fzs": {
+    "DlqLoggerLambdaVersionF1fqlfWxLktRLVS9PfiSLMuf69gH2AFh3EAjomXCSFw": {
       "Type": "AWS::Lambda::Version",
       "DeletionPolicy": "Retain",
       "Properties": {
         "FunctionName": {
           "Ref": "DlqLoggerLambdaFunction"
         },
-        "CodeSha256": "ceaz0ZrUDcF6hrA8XNgXsjJd669nXrD9Bl/HriVmzHo="
+        "CodeSha256": "YLi4pV4QdM57xJIaYimlZZjFwIclc9vIjvHI5+gabJY="
       }
     },
     "ApiGatewayRestApi": {
       "Type": "AWS::ApiGateway::RestApi",
       "Properties": {
-        "Name": "dev-fault-tolerant-tasks-manager",
+        "Name": "dev-be-repo-manager",
         "EndpointConfiguration": {
           "Types": [
             "EDGE"
@@ -540,7 +541,7 @@
         "GetTasksLambdaPermissionApiGateway"
       ]
     },
-    "ApiGatewayDeployment1757436941645": {
+    "ApiGatewayDeployment1757648914771": {
       "Type": "AWS::ApiGateway::Deployment",
       "Properties": {
         "RestApiId": {
@@ -647,7 +648,10 @@
             "Arn"
           ]
         },
-        "Enabled": true
+        "Enabled": true,
+        "FunctionResponseTypes": [
+          "ReportBatchItemFailures"
+        ]
       }
     },
     "DlqLoggerEventSourceMappingSQSDeadLetterQueue": {
@@ -675,13 +679,13 @@
     "DlqAlertsTopic": {
       "Type": "AWS::SNS::Topic",
       "Properties": {
-        "TopicName": "fault-tolerant-tasks-manager-dev-dlq-alerts"
+        "TopicName": "be-repo-manager-dev-dlq-alerts"
       }
     },
     "TasksQueue": {
       "Type": "AWS::SQS::Queue",
       "Properties": {
-        "QueueName": "fault-tolerant-tasks-manager-dev-tasks",
+        "QueueName": "be-repo-manager-dev-tasks",
         "RedrivePolicy": {
           "deadLetterTargetArn": {
             "Fn::GetAtt": [
@@ -696,7 +700,7 @@
     "DeadLetterQueue": {
       "Type": "AWS::SQS::Queue",
       "Properties": {
-        "QueueName": "fault-tolerant-tasks-manager-dev-dlq"
+        "QueueName": "be-repo-manager-dev-dlq"
       }
     },
     "TasksTable": {
@@ -723,43 +727,43 @@
     "ServerlessDeploymentBucketName": {
       "Value": "serverless-framework-deployments-us-east-1-f9f81e63-83f0",
       "Export": {
-        "Name": "sls-fault-tolerant-tasks-manager-dev-ServerlessDeploymentBucketName"
+        "Name": "sls-be-repo-manager-dev-ServerlessDeploymentBucketName"
       }
     },
     "SubmitTaskLambdaFunctionQualifiedArn": {
       "Description": "Current Lambda function version",
       "Value": {
-        "Ref": "SubmitTaskLambdaVersionMDk3Ozn5AF4otsYhjNEmrVpQTfdcfI3DqVgxLuO3k"
+        "Ref": "SubmitTaskLambdaVersionwutkPUiNUFPGjHtXFlA1BcSp1eUgCyAhLqenzXHOwo"
       },
       "Export": {
-        "Name": "sls-fault-tolerant-tasks-manager-dev-SubmitTaskLambdaFunctionQualifiedArn"
+        "Name": "sls-be-repo-manager-dev-SubmitTaskLambdaFunctionQualifiedArn"
       }
     },
     "GetTasksLambdaFunctionQualifiedArn": {
       "Description": "Current Lambda function version",
       "Value": {
-        "Ref": "GetTasksLambdaVersionlEfD9o5qXJgGadrRqX0aPzncfLpsPTzqLLZr3L9MXY"
+        "Ref": "GetTasksLambdaVersionjAdqu1rnEssrFPXxOC5qJxkpNaE70b4fQe1B5gtoik"
       },
       "Export": {
-        "Name": "sls-fault-tolerant-tasks-manager-dev-GetTasksLambdaFunctionQualifiedArn"
+        "Name": "sls-be-repo-manager-dev-GetTasksLambdaFunctionQualifiedArn"
       }
     },
     "ProcessTaskLambdaFunctionQualifiedArn": {
       "Description": "Current Lambda function version",
       "Value": {
-        "Ref": "ProcessTaskLambdaVersionSKuHCBQhUrHq29Kh5RPLjNd4lv28uSdWjvS6SCw"
+        "Ref": "ProcessTaskLambdaVersionyQzpQ0bbDNjxXbudS80JOqcKhCWN4W8UAHOSF4amXok"
       },
       "Export": {
-        "Name": "sls-fault-tolerant-tasks-manager-dev-ProcessTaskLambdaFunctionQualifiedArn"
+        "Name": "sls-be-repo-manager-dev-ProcessTaskLambdaFunctionQualifiedArn"
       }
     },
     "DlqLoggerLambdaFunctionQualifiedArn": {
       "Description": "Current Lambda function version",
       "Value": {
-        "Ref": "DlqLoggerLambdaVersionviwAzWPFF16MKjkBIPgxsxQlfVLDmmbs6qV70I1fzs"
+        "Ref": "DlqLoggerLambdaVersionF1fqlfWxLktRLVS9PfiSLMuf69gH2AFh3EAjomXCSFw"
       },
       "Export": {
-        "Name": "sls-fault-tolerant-tasks-manager-dev-DlqLoggerLambdaFunctionQualifiedArn"
+        "Name": "sls-be-repo-manager-dev-DlqLoggerLambdaFunctionQualifiedArn"
       }
     },
     "ServiceEndpoint": {
@@ -785,7 +789,7 @@
         ]
       },
       "Export": {
-        "Name": "sls-fault-tolerant-tasks-manager-dev-ServiceEndpoint"
+        "Name": "sls-be-repo-manager-dev-ServiceEndpoint"
       }
     }
   }

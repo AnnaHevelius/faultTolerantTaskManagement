@@ -20,8 +20,7 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/handlers/processTask.ts
 var processTask_exports = {};
 __export(processTask_exports, {
-  handler: () => handler,
-  incrementRetries: () => incrementRetries
+  handler: () => handler
 });
 module.exports = __toCommonJS(processTask_exports);
 var import_client_sqs = require("@aws-sdk/client-sqs");
@@ -32,6 +31,7 @@ var FAIL_RATE = Number(process.env.FAIL_RATE ?? "0");
 var BACKOFF_BASE_SEC = Number(process.env.BACKOFF_BASE_SEC ?? "5");
 var BACKOFF_MAX_SEC = Number(process.env.BACKOFF_MAX_SEC ?? "900");
 var BACKOFF_JITTER = String(process.env.BACKOFF_JITTER ?? "full");
+var QUEUE_URL = String(process.env.QUEUE_URL ?? "full");
 var dynamo = new import_client_dynamodb.DynamoDBClient({});
 var TABLE_NAME = process.env.TASKS_TABLE;
 var RetryableError = class extends Error {
@@ -41,29 +41,20 @@ var handler = async (event) => {
   for (const record of event.Records) {
     const msg = parseRecord(record);
     try {
-      const mode = String(msg.payload?.simulate ?? "");
-      if (mode === "retry") {
-        await backoff(record);
-        throw new RetryableError("Simulated retryable error");
-      }
-      if (FAIL_RATE > 0 && Math.random() < FAIL_RATE) {
+      const randomNumber = Math.random();
+      if (FAIL_RATE > 0 && randomNumber < FAIL_RATE) {
         await backoff(record);
         throw new RetryableError("Random retryable error");
       }
       const answer = String(msg.payload?.answer ?? "").trim();
       const score = answer.length;
-      console.log(
-        JSON.stringify({
-          level: "info",
-          msg: "Processed task",
-          taskId: msg.taskId,
-          score,
-          receiveCount: record.attributes?.ApproximateReceiveCount,
-          messageId: record.messageId
-        })
-      );
+      await updateToProcessed(msg.taskId);
     } catch (err) {
+      const attempt = getAttemptNumber(record);
       await incrementRetries(msg.taskId);
+      if (attempt >= 2) {
+        await updateToFailed(msg.taskId);
+      }
       if (!(err instanceof RetryableError)) {
         try {
           await backoff(record);
@@ -106,17 +97,13 @@ function parseRecord(record) {
   return body;
 }
 async function backoff(record) {
-  const attempt = clampInt(
-    parseInt(record.attributes?.ApproximateReceiveCount ?? "1", 10),
-    1,
-    1e3
-  );
+  const attempt = getAttemptNumber(record);
   const ideal = Math.min(BACKOFF_BASE_SEC * 2 ** (attempt - 1), BACKOFF_MAX_SEC);
   const delay = BACKOFF_JITTER === "none" ? ideal : (
     // no jitter
     Math.floor(Math.random() * ideal)
   );
-  const queueUrl = getQueueUrlFromArn(record.eventSourceARN);
+  const queueUrl = QUEUE_URL;
   if (!queueUrl) {
     console.warn(
       JSON.stringify({
@@ -147,14 +134,12 @@ async function backoff(record) {
 function clampInt(n, min, max) {
   return Math.max(min, Math.min(max, Number.isFinite(n) ? n : min));
 }
-function getQueueUrlFromArn(arn) {
-  if (!arn) return null;
-  const parts = arn.split(":");
-  if (parts.length < 6) return null;
-  const region = parts[3];
-  const accountId = parts[4];
-  const queueName = parts.slice(5).join(":");
-  return `https://sqs.${region}.amazonaws.com/${accountId}/${queueName}`;
+function getAttemptNumber(record) {
+  return clampInt(
+    parseInt(record.attributes?.ApproximateReceiveCount ?? "1", 10),
+    1,
+    1e3
+  );
 }
 async function incrementRetries(taskId) {
   const cmd = new import_lib_dynamodb.UpdateCommand({
@@ -169,9 +154,40 @@ async function incrementRetries(taskId) {
   });
   return await dynamo.send(cmd);
 }
+async function updateToProcessed(taskId) {
+  const cmd = new import_lib_dynamodb.UpdateCommand({
+    TableName: TABLE_NAME,
+    Key: { taskId },
+    UpdateExpression: "SET #status = :processed",
+    ExpressionAttributeNames: {
+      "#status": "status"
+    },
+    ExpressionAttributeValues: {
+      ":processed": "Processed"
+    },
+    ReturnValues: "UPDATED_NEW"
+  });
+  return await dynamo.send(cmd);
+}
+async function updateToFailed(taskId) {
+  const cmd = new import_lib_dynamodb.UpdateCommand({
+    TableName: TABLE_NAME,
+    Key: { taskId },
+    UpdateExpression: "SET #status = :failed, #errorMessage = :msg",
+    ExpressionAttributeNames: {
+      "#status": "status",
+      "#errorMessage": "errorMessage"
+    },
+    ExpressionAttributeValues: {
+      ":failed": "Failed",
+      ":msg": "Task processing failed."
+    },
+    ReturnValues: "UPDATED_NEW"
+  });
+  return await dynamo.send(cmd);
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
-  handler,
-  incrementRetries
+  handler
 });
 //# sourceMappingURL=processTask.js.map

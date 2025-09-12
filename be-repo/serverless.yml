@@ -11,8 +11,8 @@ provider:
     QUEUE_URL: { Ref: TasksQueue }
     ALERTS_TOPIC_ARN: { Ref: DlqAlertsTopic }
     FAIL_RATE: "0.3"
-    BACKOFF_BASE_SEC: "5"
-    BACKOFF_MAX_SEC: "900"
+    BACKOFF_BASE_SEC: "8"
+    BACKOFF_MAX_SEC: "15"
     BACKOFF_JITTER: "full"
   iam:
     role:
@@ -34,6 +34,7 @@ provider:
           - sqs:SendMessage
           - sqs:ChangeMessageVisibility
           - sqs:ReceiveMessage
+          - sqs:GetQueueAttributes
           - sqs:DeleteMessage
           Resource:
           - { "Fn::GetAtt": [ "TasksQueue", "Arn" ] }
@@ -67,6 +68,7 @@ functions:
               - TasksQueue
               - Arn
           batchSize: 1
+          functionResponseType: ReportBatchItemFailures
   dlqLogger:
     handler: src/handlers/dlq.handler
     events:

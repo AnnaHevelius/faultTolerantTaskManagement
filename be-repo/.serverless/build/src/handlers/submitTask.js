@@ -47,7 +47,6 @@ var handler = async (event) => {
     }
     const table = process.env.TASKS_TABLE;
     const queueUrl = process.env.QUEUE_URL;
-    console.log("1111111", answer, taskId, mode);
     await ddb.send(
       new import_client_dynamodb.PutItemCommand({
         TableName: table,
@@ -55,16 +54,14 @@ var handler = async (event) => {
           taskId: { S: taskId },
           answer: { S: answer },
           status: { S: "Pending" },
-          retries: { N: "0" },
-          mode: { S: mode }
+          retries: { N: "0" }
         }
       })
     );
-    console.log("1111111");
     await sqs.send(
       new import_client_sqs.SendMessageCommand({
         QueueUrl: queueUrl,
-        MessageBody: JSON.stringify({ taskId, answer, mode })
+        MessageBody: JSON.stringify({ taskId, answer })
       })
     );
     return {
