@@ -11,7 +11,8 @@ import { MenubarModule } from 'primeng/menubar';
 import {TaskStatusComponent} from './task-status/task-status.component';
 import {Card} from "primeng/card";
 import {MenuComponent} from '../menu-component/menu.component';
-
+import { NgxsModule } from '@ngxs/store';
+import { TasksState } from '../store/tasks/tasks.state';
 
 
 @NgModule({
@@ -21,7 +22,8 @@ import {MenuComponent} from '../menu-component/menu.component';
         RouterModule.forChild([
             {path: '', component: DashboardComponent},
         ]),
-        TagModule,
+      NgxsModule.forFeature([TasksState]),
+      TagModule,
         ProgressSpinnerModule,
         ButtonModule,
         TableModule,

@@ -1,10 +1,14 @@
 import {Component, OnInit, Inject} from '@angular/core';
-import {Task, TaskService} from '../services/task-http.service';
+import {TaskService} from '../services/task-http.service';
 import {BehaviorSubject, map, Observable} from 'rxjs';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { DOCUMENT } from '@angular/common';
 import {Router} from '@angular/router';
 import {TokenService} from '../services/token.service';
+import {Select, Store} from '@ngxs/store';
+import {TasksState} from '../store/tasks/tasks.state';
+import {LoadTasks, RefreshTasks} from '../store/tasks/tasks.actions';
+import {Task} from '../interfaces/task.interface';
 
 
 @Component({
@@ -14,7 +18,9 @@ import {TokenService} from '../services/token.service';
   standalone: false,
 })
 export class DashboardComponent implements OnInit {
-  menuItems = [];
+  tasks$!: Observable<Task[]>;
+  loading$!: Observable<boolean>;
+
   tasksList$ = new BehaviorSubject<Task[]>([]);
   loading = false;
   isMobile$!: Observable<boolean>;
@@ -22,13 +28,19 @@ export class DashboardComponent implements OnInit {
   constructor(
     private readonly taskService: TaskService,
     private breakpointObserver: BreakpointObserver,
-    @Inject(DOCUMENT) private document: Document,
+    private store: Store,
     private tokenService: TokenService,
   ) {}
 
   ngOnInit() {
-    this.getTasks();
+    this.tasks$  = this.store.select(TasksState.tasks);
+    this.loading$ = this.store.select(TasksState.loading);
+
+
+    this.store.dispatch(new LoadTasks());
+    // this.getTasks();
     this.tokenService.applyTokens();
+
 
     this.isMobile$ = this.breakpointObserver.observe([Breakpoints.Handset])
       .pipe(
@@ -47,7 +59,12 @@ export class DashboardComponent implements OnInit {
   }
 
   onRefresh() {
-    this.getTasks();
+    // this.getTasks();
+    this.store.dispatch(new RefreshTasks());
+    this.tasks$?.subscribe(tasks => {
+      console.log(tasks);
+    })
+
   }
 
 }

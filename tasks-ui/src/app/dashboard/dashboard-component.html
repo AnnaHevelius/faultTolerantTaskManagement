@@ -5,7 +5,8 @@
   <!-- Task Table (desktop) -->
 
   <p-table
-    [value]="(tasksList$ | async) ?? []"
+    [value]="(tasks$ | async) ?? []"
+    [loading]="(loading$ | async) ?? false"
     responsiveLayout="stack"
     [breakpoint]="'599px'"
     class="p-mt-4 green "

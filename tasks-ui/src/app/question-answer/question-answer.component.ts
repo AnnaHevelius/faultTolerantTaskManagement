@@ -8,11 +8,12 @@ import {Button} from 'primeng/button';
 import {TaskService} from '../services/task-http.service';
 import {MenuComponent} from '../menu-component/menu.component';
 import {TokenService} from '../services/token.service';
+import {Store} from '@ngxs/store';
+import {SubmitTask} from '../store/tasks/tasks.actions';
 
 @Component({
   selector: 'app-answering-page',
-  standalone: true,
-  imports: [CommonModule, Card, ReactiveFormsModule, Button, MenuComponent],
+  standalone: false,
   templateUrl: './question-answer.component.html',
   styleUrls: ['./question-answer.component.scss'],
 })
@@ -22,19 +23,26 @@ export class AnsweringPageComponent implements OnInit {
     private fb: FormBuilder,
     private readonly taskService: TaskService,
     private tokenService: TokenService,
+    private store: Store
     ) {}
 
   ngOnInit() {
     this.initTask();
     this.tokenService.applyTokens();
+    this.taskForm.patchValue({ taskId: this.generateTaskId() });
+
   }
 
   onSubmit(): void {
     if (this.taskForm.valid) {
       const task = this.taskForm.value;
       const answer = this.taskForm.controls['answer'].value;
-      this.taskService.submitTask(answer, task.taskId).subscribe(() => {
-        this.initTask();
+
+      this.store.dispatch(new SubmitTask({ answer, taskId:  task.taskId }));
+
+      this.taskForm.reset({
+        answer: '',
+        taskId: this.generateTaskId(),
       });
     }
   }

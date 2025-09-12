@@ -2,14 +2,9 @@ import { Injectable } from '@angular/core';
 import {HttpClient, HttpHeaders} from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../environments/environment';
+import { Task } from '../interfaces/task.interface';
 
-export interface Task {
-  taskId: string;
-  answer: string;
-  status: 'Pending' | 'Processed' | 'Failed';
-  retries: number;
-  errorMessage?: string;
-}
+
 @Injectable({
   providedIn: 'root',
 })

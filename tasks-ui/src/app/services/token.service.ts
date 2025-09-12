@@ -1,13 +1,6 @@
 import {Inject, Injectable} from '@angular/core';
 import {DOCUMENT} from '@angular/common';
 
-export interface Task {
-  taskId: string;
-  answer: string;
-  status: 'Pending' | 'Processed' | 'Failed';
-  retries: number;
-  errorMessage?: string;
-}
 @Injectable({
   providedIn: 'root',
 })
