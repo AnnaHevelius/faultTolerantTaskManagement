@@ -4,6 +4,14 @@
 
 .page {
   padding: 20px;
-  background-color: #FBFAFD;
   height: 100%;
+}
+@media (min-width: 600px) {
+  .page {
+    background-color: #FBFAFD;
+  }
+}
+
+body {
+  font-family: 'Lato', sans-serif;
 }

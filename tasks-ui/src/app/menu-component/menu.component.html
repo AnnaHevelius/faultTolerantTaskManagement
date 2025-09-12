@@ -1,0 +1,12 @@
+<div class="card">
+  <div class="container">
+    <div class="left-side">
+      <img src="logo.png" />
+      {{ text }}
+    </div>
+    <div>
+      <p-button (click)="menu.toggle($event)" icon="pi pi-bars" severity="info"/>
+      <p-menu #menu [model]="items" [popup]="true" />
+    </div>
+  </div>
+</div>

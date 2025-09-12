@@ -38,20 +38,20 @@ export const semantic = {
   //   900: '{indigo.900}',
   //   950: '{indigo.950}'
   // },
-  colorScheme: {
-    light: {
-      primary: {
-        color: '{rose.50}',
-        inverseColor: '{rose.950}',
-        hoverColor: '{rose.100}',
-        activeColor: '{rose.200}'
-      },
-      highlight: {
-        background: 'rgba(250, 250, 250, .16)',
-        focusBackground: 'rgba(250, 250, 250, .24)',
-        color: 'rgba(255,255,255,.87)',
-        focusColor: 'rgba(255,255,255,.87)'
-      }
-    },
-    }
+  // colorScheme: {
+  //   light: {
+  //     primary: {
+  //       color: '{rose.50}',
+  //       inverseColor: '{rose.950}',
+  //       hoverColor: '{rose.100}',
+  //       activeColor: '{rose.200}'
+  //     },
+  //     highlight: {
+  //       background: 'rgba(250, 250, 250, .16)',
+  //       focusBackground: 'rgba(250, 250, 250, .24)',
+  //       color: 'rgba(255,255,255,.87)',
+  //       focusColor: 'rgba(255,255,255,.87)'
+  //     }
+  //   },
+  //   }
 };

@@ -1,5 +1,14 @@
 <div [class]="label">
   <span>
-  {{ label }}
+    @if (label === 'Processed') {
+      <i class="pi pi-verified"></i>
+    }
+    @if (label === 'Failed') {
+      <i *ngIf="label=== 'Failed'" class="pi pi-times-circle"></i>
+    }
+    @if (label === 'Pending') {
+      <i *ngIf="label === 'Pending'" class="pi pi-clock"></i>
+    }
+    {{ label }}
   </span>
 </div>

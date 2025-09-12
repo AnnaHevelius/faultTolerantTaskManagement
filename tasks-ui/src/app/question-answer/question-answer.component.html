@@ -1,51 +1,57 @@
+<menu-component text="Read aloud | Q1/3"></menu-component>
 <div class="task-page">
-  <!-- Page title -->
-  <header class="page-title">Test</header>
 
   <!-- Main container -->
   <section class="task-container">
     <!-- Question -->
-    <p-card header="QUESTION:" class="question-card">
-      <p>
+    <p-card  class="question-card">
+      <div class="card-container">
+        <div class="title">QUESTION:</div>
         Lorem ipsum dolor sit amet consectetur. Et sagittis morbi accumsan ultricies eu
         rhoncus. Ultrices rhoncus massa duis non id neque?
-      </p>
+      </div>
     </p-card>
 
     <!-- Answer -->
-    <p-card header="ANSWER:" class="answer-card">
-      <form [formGroup]="taskForm" (ngSubmit)="onSubmit()">
-        <div class="p-field">
-          <label for="answer" class="sr-only">Answer</label>
-          <textarea
-            id="answer"
-            pInputTextarea
-            formControlName="answer"
-            rows="5"
-            cols="30"
-            placeholder="Enter your answer"
-            maxlength="200">
-          </textarea>
-          <small class="p-d-block char-counter">
-            {{ taskForm.get('answer')?.value?.length || 0 }}/200
-          </small>
-        </div>
-<!--        <p-check-box formControlName="answer" ></p-check-box>-->
+    <p-card  class="answer-card">
+      <div class="card-container">
+        <div class="title">ANSWER:</div>
+        <form [formGroup]="taskForm">
+          <div class="p-field">
+            <textarea
+              class="answer-text"
+              id="answer"
+              pInputTextarea
+              formControlName="answer"
+              rows="20"
+              cols="30"
+              placeholder="Enter your answer"
+              resi
+              maxlength="200">
+            </textarea>
+            <small class="p-d-block char-counter">
+              {{ taskForm.get('answer')?.value?.length || 0 }}/200
+            </small>
+          </div>
 
-        <div class="actions">
-          <p-button
-          label="Submit"
-          badgeSeverity="info"
+        </form>
+      </div>
 
-          class="p-button-help"
-          type="submit"
-          icon="pi pi-check"
-          >
-
-          </p-button>
-        </div>
-      </form>
     </p-card>
 
   </section>
 </div>
+<p-card class="footer">
+  <div class="actions">
+  <p-button
+    label="Submit"
+    badgeSeverity="info"
+    [style.width]="'200px'"
+    class="p-button-help"
+    severity="info"
+    (onClick)="onSubmit()"
+  >
+
+  </p-button>
+  </div>
+</p-card>

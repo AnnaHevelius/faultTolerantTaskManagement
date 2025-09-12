@@ -9,22 +9,26 @@ import { TableModule } from 'primeng/table';
 import { FormsModule } from '@angular/forms';
 import { MenubarModule } from 'primeng/menubar';
 import {TaskStatusComponent} from './task-status/task-status.component';
+import {Card} from "primeng/card";
+import {MenuComponent} from '../menu-component/menu.component';
 
 
 
 @NgModule({
   declarations: [DashboardComponent, TaskStatusComponent],
-  imports: [
-    CommonModule,
-    RouterModule.forChild([
-      { path: '', component: DashboardComponent },
-    ]),
-    TagModule,
-    ProgressSpinnerModule,
-    ButtonModule,
-    TableModule,
-    FormsModule,
-    MenubarModule,
-  ]
+    imports: [
+        CommonModule,
+        RouterModule.forChild([
+            {path: '', component: DashboardComponent},
+        ]),
+        TagModule,
+        ProgressSpinnerModule,
+        ButtonModule,
+        TableModule,
+        FormsModule,
+        MenubarModule,
+        Card,
+        MenuComponent,
+    ]
 })
 export class DashboardModule { }

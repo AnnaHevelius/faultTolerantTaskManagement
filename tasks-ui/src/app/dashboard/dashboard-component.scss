@@ -1,10 +1,33 @@
-.p-datatable-tbody {
-  tr {
-    color: red;
+.dashboard-container{
+  &.desktop-class {
+    border: 1px solid #E5E7EB;
+    border-radius: 4px;
   }
 }
 
-.task-status {
-  color: red;
+.cell-header-with-refresh{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
+p-card {
+  margin-bottom: 12px;
+}
+.card-container {
+  display: flex;
+  justify-content: space-between;
+  .left-side {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    .label {
+      color: #6F7081;
+      font-size: 12px;
+      letter-spacing: 0.2px;
+    }
+    .value {
+      margin-bottom: 4px;
+    }
+  }
+}

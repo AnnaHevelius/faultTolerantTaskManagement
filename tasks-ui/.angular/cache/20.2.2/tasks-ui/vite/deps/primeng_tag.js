@@ -1,13 +1,13 @@
 import {
   BaseComponent
-} from "./chunk-4GDRBGM5.js";
+} from "./chunk-VALTXQ2Y.js";
 import {
   BaseStyle
-} from "./chunk-3NJBQAIN.js";
+} from "./chunk-NGUSKCQQ.js";
 import {
   PrimeTemplate,
   SharedModule
-} from "./chunk-XH7KXEL5.js";
+} from "./chunk-LIK4IUI3.js";
 import {
   CommonModule,
   NgClass,
@@ -53,8 +53,6 @@ import {
   ɵɵtextInterpolate
 } from "./chunk-HIRBPE3E.js";
 import "./chunk-RSS3ODKE.js";
-import "./chunk-7UHNOFSB.js";
-import "./chunk-Y7QZIZHU.js";
 import "./chunk-WDMUDEB6.js";
 
 // node_modules/@primeuix/styles/dist/tag/index.mjs

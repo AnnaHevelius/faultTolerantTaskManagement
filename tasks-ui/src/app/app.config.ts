@@ -2,7 +2,7 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChang
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { providePrimeNG } from 'primeng/config';
-import Material from '@primeuix/themes/material';  // presets: aura, material, lara, nora
+import aura from '@primeuix/themes/aura';  // presets: aura, material, lara, nora
 // import {  } from '@angular/platform-browser/animations';
 import { provideAnimations } from '@angular/platform-browser/animations';
 
@@ -21,10 +21,10 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(),
     providePrimeNG({
       theme: {
-        preset: Material,
+        preset: aura,
         options: {
           darkModeSelector: false,
-          semantic: semantic
+          // semantic: semantic
         },
       },
     }),
